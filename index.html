@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Avatar Profile Forge — README і банер із твого аватара</title>
-<meta name="description" content="Завантаж аватар — отримай палітру, SVG-банер і готовий GitHub Profile README. Безкоштовно, працює у браузері.">
+<title>Avatar Profile Forge — avatar → palette → banner → README</title>
+<meta name="description" content="Free browser tool: drop your avatar, get a matching 5-color palette, a 1280×320 SVG/PNG GitHub banner and a ready Profile README. No uploads, no tracking.">
+<meta property="og:title" content="Avatar Profile Forge">
+<meta property="og:description" content="Turn your avatar into a matching GitHub profile: palette, banner, README. Free, single-file, runs in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1117'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2358a6ff'/%3E%3Ccircle cx='44' cy='20' r='10' fill='%23f2cc60'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg:#0b0f14; --panel:#121821; --panel2:#0e141c; --line:#1f2a37; --text:#e6edf3; --muted:#8b949e;
-    --primary:#58a6ff; --accent:#f2cc60; --ok:#3fb950;
+    --primary:#58a6ff; --accent:#f2cc60; --ok:#3fb950; --warn:#f0883e;
     --mono: ui-monospace, "SFMono-Regular", Menlo, "DejaVu Sans Mono", monospace;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -22,59 +26,71 @@
       var(--bg);
   }
   a { color: var(--primary); }
-  .top { border-bottom: 1px solid var(--line); background: rgba(11,15,20,.75); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
-  .top-in { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  button, input, select, textarea { font: inherit; }
+  .top { border-bottom: 1px solid var(--line); background: rgba(11,15,20,.78); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
+  .top-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; letter-spacing: -.01em; }
   .dot { width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(135deg, var(--primary), var(--accent)); }
   .brand small { font-weight: 500; color: var(--muted); font-family: var(--mono); font-size: .72rem; }
-  .top a.cta { font-size: .85rem; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--text); }
+  .top-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #0a0f15; }
+  .lang button { border: 0; background: transparent; color: var(--muted); padding: 5px 10px; font-size: .78rem; font-weight: 600; cursor: pointer; }
+  .lang button.active { background: #1f2a37; color: var(--text); }
+  .top a.cta { font-size: .82rem; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--text); }
   .top a.cta:hover { border-color: var(--primary); color: var(--primary); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 20px 70px; }
-  .hero { max-width: 820px; margin-bottom: 24px; }
-  h1 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin: 0 0 8px; letter-spacing: -.02em; line-height: 1.15; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 70px; }
+  .hero { max-width: 860px; margin-bottom: 22px; }
+  h1 { font-size: clamp(1.65rem, 3.1vw, 2.3rem); margin: 0 0 8px; letter-spacing: -.02em; line-height: 1.15; }
   h1 span { background: linear-gradient(90deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lead { color: var(--muted); margin: 0; font-size: 1.02rem; }
-  .layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .lead { color: var(--muted); margin: 0; font-size: 1rem; }
+  .layout { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
   .card { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
-  .card h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
-  label { display: block; font-size: .82rem; color: var(--muted); margin: 12px 0 5px; }
-  input[type=text], input[type=url], textarea {
+  .card h2 { font-size: .76rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card h2 + h2, .card h2.mt { margin-top: 20px; }
+  label { display: block; font-size: .8rem; color: var(--muted); margin: 11px 0 5px; }
+  input[type=text], input[type=url], select, textarea {
     width: 100%; background: #0a0f15; border: 1px solid var(--line); border-radius: 10px;
-    color: var(--text); font: inherit; font-size: .92rem; padding: 9px 11px; outline: none;
+    color: var(--text); font-size: .9rem; padding: 8px 11px; outline: none;
   }
-  input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(88,166,255,.15); }
-  textarea { resize: vertical; min-height: 68px; }
-  .drop {
-    border: 1.5px dashed var(--line); border-radius: 14px; padding: 16px; text-align: center; cursor: pointer;
-    transition: border-color .15s, background .15s; background: rgba(88,166,255,.03);
-  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(88,166,255,.15); }
+  textarea { resize: vertical; min-height: 62px; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; background: rgba(88,166,255,.03); }
   .drop:hover, .drop.over { border-color: var(--primary); background: rgba(88,166,255,.08); }
-  .drop img { width: 84px; height: 84px; border-radius: 24px; object-fit: cover; display: block; margin: 0 auto 8px; border: 1px solid var(--line); }
-  .drop strong { display: block; font-size: .92rem; }
-  .drop small { color: var(--muted); font-size: .78rem; }
+  .drop img { width: 78px; height: 78px; border-radius: 22px; object-fit: cover; display: block; margin: 0 auto 8px; border: 1px solid var(--line); }
+  .drop strong { display: block; font-size: .9rem; }
+  .drop small { color: var(--muted); font-size: .76rem; }
   .drop input { display: none; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn {
-    appearance: none; border: 1px solid var(--line); background: #161b22; color: var(--text);
-    font: inherit; font-size: .88rem; font-weight: 600; padding: 9px 14px; border-radius: 10px; cursor: pointer;
-  }
-  .btn:hover { border-color: var(--primary); }
-  .btn.primary { background: linear-gradient(135deg, #1f6feb, #388bfd); border-color: transparent; }
-  .btn.primary:hover { filter: brightness(1.08); }
-  .btn.small { font-size: .8rem; padding: 7px 11px; font-weight: 500; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .banner-box { background: #0a0f15; border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow: hidden; }
+  .btn { appearance: none; border: 1px solid var(--line); background: #161b22; color: var(--text); font-size: .85rem; font-weight: 600; padding: 8px 13px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
+  .btn:hover:not(:disabled) { border-color: var(--primary); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(135deg, #1f6feb, #388bfd); border-color: transparent; color: #fff; }
+  .btn.small { font-size: .79rem; padding: 6px 10px; font-weight: 500; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0a0f15; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 11px; font-size: .8rem; cursor: pointer; font-weight: 600; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.active { background: #1f2a37; color: var(--text); }
+  .banner-box { background: #0a0f15; border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow: hidden; margin-top: 10px; }
   .banner-box svg { display: block; width: 100%; height: auto; border-radius: 8px; }
-  .palette { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .swatch { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 5px; font-family: var(--mono); font-size: .74rem; color: var(--muted); cursor: pointer; background: #0a0f15; }
-  .swatch i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); display: inline-block; }
-  pre.readme { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: .8rem; line-height: 1.55; background: #0a0f15; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0; max-height: 360px; overflow: auto; color: #d6dee8; }
-  .hint { color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
-  .steps { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: .86rem; }
+  .palette { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .swatch { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px 3px 4px; font-family: var(--mono); font-size: .72rem; color: var(--muted); cursor: pointer; background: #0a0f15; }
+  .swatch i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); display: inline-block; }
+  .colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+  .color-item { background: #0a0f15; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .color-item span { font-size: .7rem; color: var(--muted); }
+  .color-item input[type=color] { width: 100%; height: 26px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+  pre.readme { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: .78rem; line-height: 1.55; background: #0a0f15; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0; max-height: 340px; overflow: auto; color: #d6dee8; }
+  .hint { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .warn { color: var(--warn); font-size: .8rem; margin: 8px 0 0; display: none; }
+  .steps { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: .84rem; }
   .steps li { margin-bottom: 3px; }
-  .foot { margin-top: 34px; color: var(--muted); font-size: .82rem; text-align: center; }
-  .tag { display: inline-block; font-family: var(--mono); font-size: .7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: .68rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .foot { margin-top: 32px; color: var(--muted); font-size: .8rem; text-align: center; }
+  .inline-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  .inline-controls > div { flex: 1 1 140px; }
+  .inline-controls label { margin-top: 0; }
 </style>
 </head>
 <body>
@@ -82,430 +98,507 @@
 <div class="top">
   <div class="top-in">
     <div class="brand"><span class="dot"></span> Avatar Profile Forge <small>by Пень</small></div>
-    <a class="cta" href="https://vo1ic.github.io" target="_blank" rel="noopener">Дизайн профілю під ключ → vo1ic.github.io</a>
+    <div class="top-right">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="uk">UA</button>
+      </div>
+      <a class="cta" href="https://vo1ic.github.io" target="_blank" rel="noopener" data-i18n="cta">Need a full profile design? → vo1ic.github.io</a>
+    </div>
   </div>
 </div>
 
 <div class="wrap">
   <div class="hero">
-    <h1>Твій аватар — це <span>палітра, банер і README</span>.</h1>
-    <p class="lead">Завантаж картинку — інструмент витягне кольори, зробить SVG-банер для GitHub-профілю й згенерує готовий <code>README.md</code>. Усе працює просто у браузері: файли нікуди не надсилаються.</p>
+    <h1 data-i18n-html="heroTitle">Your avatar is a <span>palette, banner and README</span>.</h1>
+    <p class="lead" data-i18n-html="heroLead">Drop an image — get matching colors, a 1280×320 GitHub banner (SVG/PNG) and a ready <code>README.md</code>. Everything runs in your browser; your file is never uploaded.</p>
   </div>
 
   <div class="layout">
     <section class="card">
-      <h2>1 · Аватар і дані</h2>
+      <h2 data-i18n="sec1">1 · Avatar &amp; details</h2>
       <label class="drop" id="drop" for="avatarFile">
         <div id="avatarPreview"></div>
-        <strong>Клікни або перетягни картинку</strong>
-        <small>PNG, JPG, WebP, SVG · до 2 МБ</small>
+        <strong data-i18n="dropTitle">Click or drop an image</strong>
+        <small data-i18n="dropSub">PNG, JPG, WebP, SVG · up to 2 MB · processed locally</small>
         <input id="avatarFile" type="file" accept="image/*">
       </label>
 
-      <label for="name">Ім'я</label>
-      <input id="name" type="text" placeholder="Vo1ic" value="">
+      <label for="name" data-i18n="lbName">Name</label>
+      <input id="name" type="text" data-i18n-ph="phName" placeholder="Jane Doe">
 
       <div class="row">
         <div>
-          <label for="handle">GitHub-нік</label>
-          <input id="handle" type="text" placeholder="username">
+          <label for="handle" data-i18n="lbHandle">GitHub handle</label>
+          <input id="handle" type="text" data-i18n-ph="phHandle" placeholder="janedoe">
         </div>
         <div>
-          <label for="role">Роль / коротко</label>
-          <input id="role" type="text" placeholder="Full-stack developer">
+          <label for="role" data-i18n="lbRole">Role / headline</label>
+          <input id="role" type="text" data-i18n-ph="phRole" placeholder="Full-stack developer">
         </div>
       </div>
 
-      <label for="about">Про себе (1–2 речення)</label>
-      <textarea id="about" placeholder="Будую прості корисні речі й люблю, коли код зрозумілий."></textarea>
+      <label for="about" data-i18n="lbAbout">About (1–2 sentences)</label>
+      <textarea id="about" data-i18n-ph="phAbout" placeholder="I build simple useful things and care about readable code."></textarea>
 
-      <label for="stack">Стек (через кому)</label>
-      <input id="stack" type="text" placeholder="Python, FastAPI, React, Docker">
+      <label for="currently" data-i18n="lbCurrently">Currently (optional)</label>
+      <input id="currently" type="text" data-i18n-ph="phCurrently" placeholder="building Avatar Profile Forge · learning Rust">
+
+      <label for="stack" data-i18n="lbStack">Stack (comma separated)</label>
+      <input id="stack" type="text" data-i18n-ph="phStack" placeholder="Python, FastAPI, React, Docker">
 
       <div class="row">
         <div>
-          <label for="website">Сайт / портфоліо</label>
-          <input id="website" type="url" placeholder="https://example.com">
+          <label for="website" data-i18n="lbWebsite">Website / portfolio</label>
+          <input id="website" type="url" data-i18n-ph="phWebsite" placeholder="https://example.com">
         </div>
         <div>
-          <label for="contact">Telegram / email (необов'язково)</label>
-          <input id="contact" type="text" placeholder="@nick або mail@example.com">
+          <label for="contact" data-i18n="lbContact">Telegram / email (optional)</label>
+          <input id="contact" type="text" data-i18n-ph="phContact" placeholder="@nick or mail@example.com">
         </div>
       </div>
 
+      <h2 class="mt" data-i18n="secTemplate">Banner style</h2>
+      <div class="seg" id="templates" role="group" aria-label="Banner style">
+        <button type="button" data-template="classic" class="active" data-i18n="tplClassic">Classic</button>
+        <button type="button" data-template="split" data-i18n="tplSplit">Split</button>
+        <button type="button" data-template="minimal" data-i18n="tplMinimal">Minimal</button>
+      </div>
+
+      <h2 class="mt" data-i18n="secPalette">Palette</h2>
+      <div class="colors">
+        <label class="color-item"><span data-i18n="palBg">Background</span><input type="color" id="cBg" value="#0d1117"></label>
+        <label class="color-item"><span data-i18n="palPrimary">Primary</span><input type="color" id="cPr" value="#58a6ff"></label>
+        <label class="color-item"><span data-i18n="palAccent">Accent</span><input type="color" id="cAc" value="#f2cc60"></label>
+        <label class="color-item"><span data-i18n="palText">Text</span><input type="color" id="cTx" value="#e6edf3"></label>
+      </div>
+      <p class="warn" id="contrastWarn" data-i18n="contrastWarn">Low contrast: text or accent may be hard to read on the background.</p>
       <div class="actions">
-        <button class="btn primary" id="generate" type="button">Згенерувати</button>
-        <button class="btn" id="reset" type="button">Скинути</button>
+        <button class="btn small" id="resetPalette" type="button" data-i18n="btnResetPalette">Re-extract from avatar</button>
+        <button class="btn small" id="presetIndigo" type="button" data-i18n="presetIndigo">Preset: Indigo</button>
+        <button class="btn small" id="presetMoss" type="button" data-i18n="presetMoss">Preset: Moss</button>
       </div>
-      <p class="hint">Палітра береться з пікселів аватара (k-means, 5 кольорів). Усе відбувається локально.</p>
+      <div class="actions">
+        <button class="btn" id="reset" type="button" data-i18n="btnResetAll">Reset everything</button>
+      </div>
+      <p class="hint" data-i18n="paletteHint">Colors are extracted from your avatar with deterministic k-means (5 colors), then tuned for readability. You can edit any role above.</p>
     </section>
 
     <section class="card">
-      <h2>2 · Банер <span class="tag" id="fileSizeTag"></span></h2>
-      <div class="banner-box" id="bannerBox">
-        <p class="hint" style="margin:0;padding:26px;text-align:center">Тут з'явиться твій SVG-банер 1280×320.</p>
-      </div>
+      <h2><span data-i18n="secBanner">2 · Banner</span> <span class="tag" id="fileSizeTag"></span></h2>
+      <div class="banner-box" id="bannerBox"></div>
       <div class="palette" id="palette"></div>
       <div class="actions">
-        <button class="btn small" id="dlSvg" type="button" disabled>Завантажити banner.svg</button>
-        <button class="btn small" id="presetIndigo" type="button" data-preset="indigo">Пресет: Indigo</button>
-        <button class="btn small" id="presetMoss" type="button" data-preset="moss">Пресет: Moss</button>
+        <button class="btn small" id="dlSvg" type="button" data-i18n="dlSvg">Download banner.svg</button>
+        <button class="btn small" id="dlPng" type="button" data-i18n="dlPng">Download banner.png (2×)</button>
       </div>
+      <p class="hint" data-i18n="bannerHint">1280×320. PNG is rendered at 2560×640 and is the safe choice for GitHub. SVG is smaller and stays sharp; click any swatch to copy its HEX.</p>
 
-      <h2 style="margin-top:22px">3 · README.md</h2>
-      <pre class="readme" id="readmeOut">Заповни поля й натисни «Згенерувати» — тут буде готовий README.</pre>
+      <h2 class="mt" data-i18n="secReadme">3 · README.md</h2>
+      <div class="inline-controls">
+        <div>
+          <label for="outLang" data-i18n="lbReadmeLang">README language</label>
+          <select id="outLang">
+            <option value="en" data-i18n="optEn">English</option>
+            <option value="uk" data-i18n="optUk">Українська</option>
+          </select>
+        </div>
+        <div>
+          <label for="bannerFile" data-i18n="lbBannerFile">Banner file in README</label>
+          <select id="bannerFile">
+            <option value="banner.png" data-i18n="optPng">banner.png (recommended)</option>
+            <option value="banner.svg" data-i18n="optSvg">banner.svg</option>
+          </select>
+        </div>
+      </div>
+      <pre class="readme" id="readmeOut" style="margin-top:12px"></pre>
       <div class="actions">
-        <button class="btn small" id="copyReadme" type="button" disabled>Скопіювати README</button>
-        <button class="btn small" id="dlReadme" type="button" disabled>Завантажити README.md</button>
+        <button class="btn small" id="copyReadme" type="button" data-i18n="copyReadme">Copy README</button>
+        <button class="btn small" id="dlReadme" type="button" data-i18n="dlReadme">Download README.md</button>
       </div>
       <ol class="steps">
-        <li>Створи публічний репозиторій з іменем свого GitHub-ніка (напр. <code>username/username</code>).</li>
-        <li>Додай туди <code>banner.svg</code> і <code>README.md</code> у корінь.</li>
-        <li>Закоміть — і зазирни у свій профіль. Готово.</li>
+        <li data-i18n-html="step1">Create a public repository named after your GitHub handle (e.g. <code>username/username</code>).</li>
+        <li data-i18n-html="step2">Add <code>banner.png</code> (or <code>banner.svg</code>) and <code>README.md</code> from this tool to the repository root.</li>
+        <li data-i18n-html="step3">Commit and open your GitHub profile. Done.</li>
       </ol>
     </section>
   </div>
 
-  <p class="foot">Avatar Profile Forge — безкоштовний інструмент. Зроблено Пень (<code>pen_les</code>) · для складнішого дизайну — <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a>.</p>
+  <p class="foot" data-i18n-html="foot">Avatar Profile Forge — free, open source (MIT). Built by Пень (<code>pen_les</code>) · for a full avatar-led profile design visit <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a>.</p>
 </div>
 
+<script src="core.js"></script>
 <script>
 (function () {
   "use strict";
-
+  var C = window.ForgeCore;
   var $ = function (id) { return document.getElementById(id); };
-  var avatarDataUrl = null;
-  var palette = null;
-  var lastSvg = "";
-  var lastReadme = "";
 
-  var PRESETS = {
-    indigo: ["#0d1117", "#161b22", "#58a6ff", "#f2cc60", "#e6edf3"],
-    moss: ["#1C2A1A", "#2e3f25", "#4F7A3A", "#D9A441", "#E8DCC0"]
+  var I18N = {
+    en: {
+      cta: "Need a full profile design? → vo1ic.github.io",
+      heroTitle: "Your avatar is a <span>palette, banner and README</span>.",
+      heroLead: "Drop an image — get matching colors, a 1280×320 GitHub banner (SVG/PNG) and a ready <code>README.md</code>. Everything runs in your browser; your file is never uploaded.",
+      sec1: "1 · Avatar & details",
+      dropTitle: "Click or drop an image",
+      dropSub: "PNG, JPG, WebP, SVG · up to 2 MB · processed locally",
+      lbName: "Name", phName: "Jane Doe",
+      lbHandle: "GitHub handle", phHandle: "janedoe",
+      lbRole: "Role / headline", phRole: "Full-stack developer",
+      lbAbout: "About (1–2 sentences)", phAbout: "I build simple useful things and care about readable code.",
+      lbCurrently: "Currently (optional)", phCurrently: "building Avatar Profile Forge · learning Rust",
+      lbStack: "Stack (comma separated)", phStack: "Python, FastAPI, React, Docker",
+      lbWebsite: "Website / portfolio", phWebsite: "https://example.com",
+      lbContact: "Telegram / email (optional)", phContact: "@nick or mail@example.com",
+      secTemplate: "Banner style", tplClassic: "Classic", tplSplit: "Split", tplMinimal: "Minimal",
+      secPalette: "Palette", palBg: "Background", palPrimary: "Primary", palAccent: "Accent", palText: "Text",
+      btnResetPalette: "Re-extract from avatar", presetIndigo: "Preset: Indigo", presetMoss: "Preset: Moss",
+      btnResetAll: "Reset everything",
+      paletteHint: "Colors are extracted from your avatar with deterministic k-means (5 colors), then tuned for readability. You can edit any role above.",
+      contrastWarn: "Low contrast: text or accent may be hard to read on the background.",
+      secBanner: "2 · Banner", dlSvg: "Download banner.svg", dlPng: "Download banner.png (2×)",
+      bannerHint: "1280×320. PNG is rendered at 2560×640 and is the safe choice for GitHub. SVG is smaller and stays sharp; click any swatch to copy its HEX.",
+      secReadme: "3 · README.md", lbReadmeLang: "README language", optEn: "English", optUk: "Українська",
+      lbBannerFile: "Banner file in README", optPng: "banner.png (recommended)", optSvg: "banner.svg",
+      copyReadme: "Copy README", dlReadme: "Download README.md",
+      step1: "Create a public repository named after your GitHub handle (e.g. <code>username/username</code>).",
+      step2: "Add <code>banner.png</code> (or <code>banner.svg</code>) and <code>README.md</code> from this tool to the repository root.",
+      step3: "Commit and open your GitHub profile. Done.",
+      foot: "Avatar Profile Forge — free, open source (MIT). Built by Пень (<code>pen_les</code>) · for a full avatar-led profile design visit <a href=\"https://vo1ic.github.io\" target=\"_blank\" rel=\"noopener\">Vo1ic</a>.",
+      copied: "Copied ✓",
+      fileFromAvatar: "from your avatar",
+      paletteAuto: "auto palette",
+      errType: "That file does not look like an image.",
+      errSize: "File is larger than 2 MB — please use a smaller image.",
+      errRead: "Could not read that image.",
+      errExport: "Could not render the PNG in this browser. Try the SVG download instead."
+    },
+    uk: {
+      cta: "Потрібен повний дизайн профілю? → vo1ic.github.io",
+      heroTitle: "Твій аватар — це <span>палітра, банер і README</span>.",
+      heroLead: "Завантаж картинку — інструмент витягне кольори, зробить SVG/PNG-банер 1280×320 для GitHub і готовий <code>README.md</code>. Усе працює у браузері; файл нікуди не надсилається.",
+      sec1: "1 · Аватар і дані",
+      dropTitle: "Клікни або перетягни картинку",
+      dropSub: "PNG, JPG, WebP, SVG · до 2 МБ · обробка локально",
+      lbName: "Ім'я", phName: "Jane Doe",
+      lbHandle: "GitHub-нік", phHandle: "janedoe",
+      lbRole: "Роль / заголовок", phRole: "Full-stack developer",
+      lbAbout: "Про себе (1–2 речення)", phAbout: "Будую прості корисні речі й люблю, коли код зрозумілий.",
+      lbCurrently: "Зараз (необов'язково)", phCurrently: "роблю Avatar Profile Forge · вчу Rust",
+      lbStack: "Стек (через кому)", phStack: "Python, FastAPI, React, Docker",
+      lbWebsite: "Сайт / портфоліо", phWebsite: "https://example.com",
+      lbContact: "Telegram / email (необов'язково)", phContact: "@nick або mail@example.com",
+      secTemplate: "Стиль банера", tplClassic: "Classic", tplSplit: "Split", tplMinimal: "Minimal",
+      secPalette: "Палітра", palBg: "Фон", palPrimary: "Основний", palAccent: "Акцент", palText: "Текст",
+      btnResetPalette: "Знову з аватара", presetIndigo: "Пресет: Indigo", presetMoss: "Пресет: Moss",
+      btnResetAll: "Скинути все",
+      paletteHint: "Кольори витягуються з аватара детермінованим k-means (5 кольорів) і доводяться до читабельності. Будь-яку роль можна змінити вище.",
+      contrastWarn: "Низький контраст: текст або акцент погано читаються на фоні.",
+      secBanner: "2 · Банер", dlSvg: "Завантажити banner.svg", dlPng: "Завантажити banner.png (2×)",
+      bannerHint: "1280×320. PNG рендериться у 2560×640 і є безпечним вибором для GitHub. SVG легший і лишається чітким; клік по світчу копіює HEX.",
+      secReadme: "3 · README.md", lbReadmeLang: "Мова README", optEn: "English", optUk: "Українська",
+      lbBannerFile: "Файл банера в README", optPng: "banner.png (рекомендовано)", optSvg: "banner.svg",
+      copyReadme: "Скопіювати README", dlReadme: "Завантажити README.md",
+      step1: "Створи публічний репозиторій з іменем свого GitHub-ніка (напр. <code>username/username</code>).",
+      step2: "Додай <code>banner.png</code> (або <code>banner.svg</code>) і <code>README.md</code> з цього інструменту в корінь репозиторію.",
+      step3: "Закоміть — і зазирни у свій профіль. Готово.",
+      foot: "Avatar Profile Forge — безкоштовно, open source (MIT). Зроблено Пень (<code>pen_les</code>) · для повного дизайну профілю — <a href=\"https://vo1ic.github.io\" target=\"_blank\" rel=\"noopener\">Vo1ic</a>.",
+      copied: "Скопійовано ✓",
+      fileFromAvatar: "з твого аватара",
+      paletteAuto: "авто-палітра",
+      errType: "Це не схоже на зображення.",
+      errSize: "Файл більший за 2 МБ — візьми менший.",
+      errRead: "Не вдалося відкрити зображення.",
+      errExport: "Не вдалося відрендерити PNG у цьому браузері. Спробуй завантажити SVG."
+    }
   };
 
-  function escXml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  var DEFAULTS = {
+    name: "Jane Doe", handle: "janedoe", role: "Full-stack developer",
+    about: "I build simple useful things and care about readable code.",
+    currently: "", stack: "Python, FastAPI, React, Docker", website: "", contact: ""
+  };
+  var FIELDS = ["name", "handle", "role", "about", "currently", "stack", "website", "contact"];
+  var KEY = "apf_state_v2";
+  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "" };
+
+  function T(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
+
+  function detectLang() {
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+    return String(nav).toLowerCase().indexOf("uk") === 0 ? "uk" : "en";
   }
 
-  function hexToRgb(hex) {
-    var h = String(hex).replace("#", "");
-    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-    var n = parseInt(h, 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  function setRoles(roles) {
+    state.roles = roles;
+    state.paletteColors = roles.colors ? roles.colors.slice() : [];
+    $("cBg").value = roles.bg; $("cPr").value = roles.primary; $("cAc").value = roles.accent; $("cTx").value = roles.text;
   }
 
-  function rgbToHex(r, g, b) {
-    return "#" + [r, g, b].map(function (v) {
-      var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
-      return s.length < 2 ? "0" + s : s;
-    }).join("");
+  function currentRoles() {
+    return { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value, colors: (state.roles && state.roles.colors) || [] };
   }
 
-  function luminance(hex) {
-    var c = hexToRgb(hex);
-    return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
-  }
-
-  function extractPalette(img) {
-    var size = 64;
-    var canvas = document.createElement("canvas");
-    canvas.width = size; canvas.height = size;
-    var ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0, size, size);
-    var data = ctx.getImageData(0, 0, size, size).data;
-    var pixels = [];
-    for (var i = 0; i < data.length; i += 4) {
-      if (data[i + 3] < 128) continue;
-      var r = data[i], g = data[i + 1], b = data[i + 2];
-      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-      if (mx - mn < 18) continue; // майже сірі пікселі не задають характер
-      pixels.push([r, g, b]);
-    }
-    if (pixels.length < 20) {
-      pixels = [];
-      for (var j = 0; j < data.length; j += 4) {
-        if (data[j + 3] < 128) continue;
-        pixels.push([data[j], data[j + 1], data[j + 2]]);
-      }
-    }
-    if (!pixels.length) return PRESETS.indigo.slice();
-
-    var k = Math.min(5, pixels.length);
-    var centers = [];
-    for (var c = 0; c < k; c++) {
-      centers.push(pixels[Math.floor((c + 0.5) * pixels.length / k)].slice());
-    }
-    for (var iter = 0; iter < 8; iter++) {
-      var sums = Array.from({ length: k }, function () { return [0, 0, 0, 0]; });
-      for (var p = 0; p < pixels.length; p++) {
-        var px = pixels[p], best = 0, bestD = Infinity;
-        for (var q = 0; q < k; q++) {
-          var dr = px[0] - centers[q][0], dg = px[1] - centers[q][1], db = px[2] - centers[q][2];
-          var d = dr * dr + dg * dg + db * db;
-          if (d < bestD) { bestD = d; best = q; }
-        }
-        sums[best][0] += px[0]; sums[best][1] += px[1]; sums[best][2] += px[2]; sums[best][3]++;
-      }
-      for (var m = 0; m < k; m++) {
-        if (sums[m][3] > 0) {
-          centers[m] = [sums[m][0] / sums[m][3], sums[m][1] / sums[m][3], sums[m][2] / sums[m][3]];
-        }
-      }
-    }
-    var colors = centers.map(function (c) { return rgbToHex(c[0], c[1], c[2]); });
-    return rolesFromColors(colors);
-  }
-
-  function satOf(hex) {
-    var c = hexToRgb(hex);
-    var mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
-    return mx === 0 ? 0 : (mx - mn) / mx;
-  }
-
-  function rolesFromColors(colors) {
-    var uniq = [];
-    colors.forEach(function (h) {
-      if (uniq.indexOf(h) === -1) uniq.push(h);
-    });
-    uniq.sort(function (a, b) { return luminance(a) - luminance(b); });
-    var bg = uniq[0];
-    var light = uniq[uniq.length - 1];
-    var text = luminance(light) < 0.62 ? "#e6edf3" : light;
-    var mids = uniq.slice(1, Math.max(1, uniq.length - 1));
-    if (!mids.length) mids = uniq.slice(0, 1);
-    mids.sort(function (a, b) { return satOf(b) - satOf(a); });
-    var primary = mids[0] || "#58a6ff";
-    var accent = mids[1] || mids[0] || "#f2cc60";
-    if (luminance(primary) < 0.28) {
-      var c = hexToRgb(primary);
-      primary = rgbToHex(Math.min(255, c[0] * 1.6 + 40), Math.min(255, c[1] * 1.6 + 40), Math.min(255, c[2] * 1.6 + 40));
-    }
-    if (accent === primary) {
-      var c2 = hexToRgb(primary);
-      accent = rgbToHex(255 - (c2[0] + 60) % 180, 200, 90);
-    }
-    return [bg, primary, accent, text];
-  }
-
-  function currentData() {
-    var stack = $("stack").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  function readData() {
     return {
-      name: $("name").value.trim() || "Your Name",
-      handle: $("handle").value.trim() || "username",
-      role: $("role").value.trim() || "Developer",
-      about: $("about").value.trim(),
-      stack: stack,
-      website: $("website").value.trim(),
-      contact: $("contact").value.trim()
+      name: $("name").value, handle: $("handle").value, role: $("role").value,
+      about: $("about").value, currently: $("currently").value, stack: $("stack").value,
+      website: $("website").value, contact: $("contact").value
     };
   }
 
-  function buildSvg(data, pal) {
-    var bg = pal[0], primary = pal[1], accent = pal[2], text = pal[3];
-    var handle = "@" + data.handle;
-    var stackLine = data.stack.slice(0, 5).join(" · ");
-    var avatar = avatarDataUrl
-      ? '<image href="' + avatarDataUrl + '" x="84" y="86" width="148" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#avclip)"/>'
-      : '<circle cx="158" cy="160" r="74" fill="' + primary + '"/><text x="158" y="176" text-anchor="middle" font-size="64" font-weight="700" fill="' + bg + '" font-family="system-ui,sans-serif">' + escXml(data.name.slice(0, 1).toUpperCase()) + '</text>';
-    var rightBars = pal.slice(0, 5).map(function (c, i) {
-      return '<rect x="' + (1116 + i * 28) + '" y="236" width="18" height="36" rx="5" fill="' + c + '" opacity="' + (0.55 + i * 0.1) + '"/>';
-    }).join("");
-    return [
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="' + escXml(data.name + " — " + data.role) + '">',
-      '<defs>',
-      '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + bg + '"/><stop offset="1" stop-color="' + primary + '" stop-opacity="0.55"/></linearGradient>',
-      '<radialGradient id="glow" cx="0.85" cy="0.1" r="0.8"><stop offset="0" stop-color="' + accent + '" stop-opacity="0.35"/><stop offset="1" stop-color="' + accent + '" stop-opacity="0"/></radialGradient>',
-      '<clipPath id="avclip"><circle cx="158" cy="160" r="74"/></clipPath>',
-      '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="' + text + '" stroke-opacity="0.05" stroke-width="1"/></pattern>',
-      '</defs>',
-      '<rect width="1280" height="320" fill="url(#bg)"/>',
-      '<rect width="1280" height="320" fill="url(#grid)"/>',
-      '<rect width="1280" height="320" fill="url(#glow)"/>',
-      '<rect x="0" y="0" width="10" height="320" fill="' + accent + '"/>',
-      '<circle cx="158" cy="160" r="84" fill="none" stroke="' + text + '" stroke-opacity="0.25" stroke-width="2"/>',
-      avatar,
-      '<text x="300" y="122" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="56" font-weight="800" fill="' + text + '" letter-spacing="-1">' + escXml(data.name.slice(0, 24)) + '</text>',
-      '<text x="300" y="160" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="' + accent + '">' + escXml(handle.slice(0, 28)) + '</text>',
-      '<text x="300" y="204" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="24" fill="' + text + '" fill-opacity="0.92">' + escXml(data.role.slice(0, 46)) + '</text>',
-      stackLine ? '<text x="300" y="246" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="' + text + '" fill-opacity="0.65">' + escXml(stackLine.slice(0, 62)) + '</text>' : '',
-      rightBars,
-      '</svg>'
-    ].join("");
-  }
-
-  function badge(text, colorHex) {
-    var bg = colorHex.replace("#", "");
-    var lum = luminance(colorHex);
-    var fg = lum > 0.55 ? "0b0f14" : "ffffff";
-    var label = encodeURIComponent(text.replace(/-/g, "--").replace(/ /g, "_"));
-    return "![ " + text + " ](https://img.shields.io/badge/" + label + "-" + bg + "?style=for-the-badge&labelColor=" + bg + "&color=" + bg + "&logoColor=" + fg + ")";
-  }
-
-  function buildReadme(data, pal) {
-    var bg = pal[0], primary = pal[1], accent = pal[2], text = pal[3];
-    var lines = [];
-    lines.push('<p align="center">');
-    lines.push('  <img src="banner.svg" alt="' + data.name + ' — ' + data.role.replace(/"/g, "'") + '" width="100%" />');
-    lines.push('</p>');
-    lines.push('');
-    lines.push('# Hi, I\'m ' + data.name + ' 👋');
-    lines.push('');
-    lines.push('**' + data.role + '**');
-    lines.push('');
-    if (data.about) {
-      lines.push('> ' + data.about);
-      lines.push('');
-    }
-    if (data.stack.length) {
-      lines.push('## Tech stack');
-      lines.push('');
-      lines.push(data.stack.map(function (s, i) {
-        return badge(s, [primary, accent, primary, accent][i % 4]);
-      }).join(" "));
-      lines.push('');
-    }
-    var contacts = [];
-    if (data.website) contacts.push('- 🌐 Website: [' + data.website.replace(/^https?:\/\//, "") + '](' + data.website + ')');
-    if (data.contact) {
-      var c = data.contact;
-      if (c.charAt(0) === "@") contacts.push('- 💬 Telegram: [' + c + '](https://t.me/' + c.slice(1) + ')');
-      else if (c.indexOf("@") > 0) contacts.push('- ✉️ Email: [' + c + '](mailto:' + c + ')');
-      else contacts.push('- 📫 Contact: ' + c);
-    }
-    contacts.push('- 💻 GitHub: [@' + data.handle + '](https://github.com/' + data.handle + ')');
-    lines.push('## Find me');
-    lines.push('');
-    lines.push(contacts.join('\n'));
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-    lines.push('<sub>Banner & palette generated with <a href="https://vo1ic.github.io">Avatar Profile Forge</a> · colors: <code>' + pal.join('</code> <code>') + '</code></sub>');
-    lines.push('');
-    return lines.join('\n');
-  }
-
-  function render() {
-    if (!palette) palette = PRESETS.indigo.slice();
-    var data = currentData();
-    lastSvg = buildSvg(data, palette);
-    lastReadme = buildReadme(data, palette);
-    $("bannerBox").innerHTML = lastSvg;
-    $("readmeOut").textContent = lastReadme;
-    $("dlSvg").disabled = false;
-    $("copyReadme").disabled = false;
-    $("dlReadme").disabled = false;
-    $("fileSizeTag").textContent = avatarDataUrl ? "з твого аватара" : "пресет";
-    renderPalette();
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
   }
 
   function renderPalette() {
     var box = $("palette");
-    box.innerHTML = "";
-    var names = ["фон", "основний", "акцент", "текст"];
-    palette.forEach(function (hex, i) {
+    box.textContent = "";
+    var colors = (state.roles && state.roles.colors) || [];
+    if (!colors.length) return;
+    colors.forEach(function (hex) {
       var chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "swatch";
-      chip.title = "Скопіювати HEX";
-      var dot = document.createElement("i");
-      dot.style.background = hex;
-      chip.appendChild(dot);
-      chip.appendChild(document.createTextNode(hex + (names[i] ? " · " + names[i] : "")));
+      chip.type = "button"; chip.className = "swatch"; chip.title = "Copy " + hex;
+      var dot = document.createElement("i"); dot.style.background = hex;
+      chip.appendChild(dot); chip.appendChild(document.createTextNode(hex));
       chip.addEventListener("click", function () {
         if (navigator.clipboard) navigator.clipboard.writeText(hex).catch(function () {});
       });
       box.appendChild(chip);
     });
-    document.documentElement.style.setProperty("--primary", palette[1]);
-    document.documentElement.style.setProperty("--accent", palette[2]);
+  }
+
+  function render() {
+    if (!state.roles) setRoles(C.PRESETS.indigo);
+    var roles = currentRoles();
+    var data = readData();
+    state.svg = C.buildSvg(data, roles, state.template, state.avatar);
+    $("bannerBox").innerHTML = state.svg;
+    state.readme = C.buildReadme(data, roles, { lang: $("outLang").value, bannerFile: $("bannerFile").value, banner: true });
+    $("readmeOut").textContent = state.readme;
+    $("fileSizeTag").textContent = state.avatar ? T("fileFromAvatar") : T("paletteAuto");
+    var lowContrast = C.contrast(roles.text, roles.bg) < 4.5 || C.contrast(roles.primary, roles.bg) < 3 || C.contrast(roles.accent, roles.bg) < 3;
+    $("contrastWarn").style.display = lowContrast ? "block" : "none";
+    renderPalette();
+    $("dlSvg").disabled = false; $("dlPng").disabled = false; $("copyReadme").disabled = false; $("dlReadme").disabled = false;
+    saveState();
+  }
+
+  function applyLanguage(lang) {
+    state.lang = I18N[lang] ? lang : "en";
+    document.documentElement.lang = state.lang;
+    document.title = state.lang === "uk" ? "Avatar Profile Forge — палітра, банер і README із твого аватара" : "Avatar Profile Forge — avatar → palette → banner → README";
+    document.querySelectorAll("[data-i18n]").forEach(function (n) { n.textContent = T(n.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (n) { n.innerHTML = T(n.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (n) { n.placeholder = T(n.getAttribute("data-i18n-ph")); });
+    document.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === state.lang); });
+    if (!state.outLangManual) {
+      state.outLang = state.lang;
+      $("outLang").value = state.lang;
+    }
+  }
+
+  function saveState() {
+    try {
+      var fields = {};
+      FIELDS.forEach(function (id) { fields[id] = $(id).value; });
+      localStorage.setItem(KEY, JSON.stringify({
+        lang: state.lang, template: state.template, outLang: state.outLang,
+        outLangManual: state.outLangManual, bannerFile: $("bannerFile").value,
+        colors: { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value },
+        paletteColors: state.paletteColors, fields: fields, hasCustom: true
+      }));
+    } catch (e) { /* storage may be disabled */ }
+  }
+
+  function loadState() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
+    if (saved && saved.fields) {
+      FIELDS.forEach(function (id) { if (typeof saved.fields[id] === "string") $(id).value = saved.fields[id]; });
+      state.lang = I18N[saved.lang] ? saved.lang : state.lang;
+      state.template = saved.template === "split" || saved.template === "minimal" ? saved.template : "classic";
+      state.outLangManual = !!saved.outLangManual;
+      if (saved.outLang === "uk" || saved.outLang === "en") state.outLang = saved.outLang;
+      if (saved.bannerFile === "banner.svg") { state.bannerFile = "banner.svg"; $("bannerFile").value = "banner.svg"; }
+      if (saved.colors) {
+        ["bg", "primary", "accent", "text"].forEach(function (k) {
+          if (/^#[0-9a-fA-F]{6}$/.test(saved.colors[k] || "")) {
+            var map = { bg: "cBg", primary: "cPr", accent: "cAc", text: "cTx" };
+            $(map[k]).value = saved.colors[k];
+          }
+        });
+      }
+      var pc = Array.isArray(saved.paletteColors) ? saved.paletteColors.filter(function (c) { return /^#[0-9a-fA-F]{6}$/.test(c); }) : [];
+      state.roles = { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value, colors: pc };
+      state.paletteColors = pc;
+      return true;
+    }
+    return false;
   }
 
   function loadFile(file) {
     if (!file) return;
-    if (!/^image\//.test(file.type)) { alert("Це не схоже на зображення."); return; }
-    if (file.size > 2 * 1024 * 1024) { alert("Файл більший за 2 МБ — стисни або візьми менший."); return; }
+    if (!/^image\//.test(file.type)) { alert(T("errType")); return; }
+    if (file.size > 2 * 1024 * 1024) { alert(T("errSize")); return; }
     var reader = new FileReader();
     reader.onload = function (e) {
       var img = new Image();
       img.onload = function () {
-        avatarDataUrl = e.target.result;
-        $("avatarPreview").innerHTML = "";
-        var prev = document.createElement("img");
-        prev.src = avatarDataUrl;
-        prev.alt = "Твій аватар";
-        $("avatarPreview").appendChild(prev);
+        var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+        var min = Math.min(w, h), sx = Math.floor((w - min) / 2), sy = Math.floor((h - min) / 2);
         try {
-          palette = extractPalette(img);
+          var av = document.createElement("canvas"); av.width = 256; av.height = 256;
+          av.getContext("2d").drawImage(img, sx, sy, min, min, 0, 0, 256, 256);
+          state.avatar = av.toDataURL("image/png");
+          var prev = $("avatarPreview"); prev.textContent = "";
+          var pimg = document.createElement("img"); pimg.src = state.avatar; pimg.alt = "avatar"; prev.appendChild(pimg);
+          var sm = document.createElement("canvas"); sm.width = 96; sm.height = 96;
+          var sctx = sm.getContext("2d"); sctx.drawImage(img, sx, sy, min, min, 0, 0, 96, 96);
+          var pixels = sctx.getImageData(0, 0, 96, 96).data;
+          var extracted = C.extractPalette(pixels, 5);
+          setRoles(C.deriveRoles(extracted));
         } catch (err) {
-          palette = PRESETS.indigo.slice();
+          try { state.avatar = e.target.result; } catch (e2) { /* ignore */ }
         }
         render();
       };
-      img.onerror = function () { alert("Не вдалося відкрити зображення."); };
+      img.onerror = function () { alert(T("errRead")); };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  $("avatarFile").addEventListener("change", function (e) { loadFile(e.target.files[0]); });
-  var drop = $("drop");
-  ["dragenter", "dragover"].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
-  });
-  ["dragleave", "drop"].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
-  });
-  drop.addEventListener("drop", function (e) {
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    loadFile(f);
-  });
-
-  $("generate").addEventListener("click", render);
-  $("reset").addEventListener("click", function () {
-    avatarDataUrl = null; palette = null; lastSvg = ""; lastReadme = "";
-    $("avatarPreview").innerHTML = "";
-    $("avatarFile").value = "";
-    ["name", "handle", "role", "about", "stack", "website", "contact"].forEach(function (id) { $(id).value = ""; });
-    $("bannerBox").innerHTML = '<p class="hint" style="margin:0;padding:26px;text-align:center">Тут з\'явиться твій SVG-банер 1280×320.</p>';
-    $("palette").innerHTML = "";
-    $("readmeOut").textContent = "Заповни поля й натисни «Згенерувати» — тут буде готовий README.";
-    $("dlSvg").disabled = true; $("copyReadme").disabled = true; $("dlReadme").disabled = true;
-  });
-
-  document.querySelectorAll("[data-preset]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      palette = PRESETS[btn.getAttribute("data-preset")].slice();
-      render();
-    });
-  });
-
-  function download(name, content, type) {
-    var blob = new Blob([content], { type: type });
+  function downloadBlob(name, blob) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 200);
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 300);
   }
 
-  $("dlSvg").addEventListener("click", function () { if (lastSvg) download("banner.svg", lastSvg, "image/svg+xml"); });
-  $("dlReadme").addEventListener("click", function () { if (lastReadme) download("README.md", lastReadme, "text/markdown"); });
-  $("copyReadme").addEventListener("click", function () {
-    if (!lastReadme) return;
-    var btn = $("copyReadme");
-    var done = function () { var t = btn.textContent; btn.textContent = "Скопійовано ✓"; setTimeout(function () { btn.textContent = t; }, 1400); };
-    if (navigator.clipboard) navigator.clipboard.writeText(lastReadme).then(done).catch(function () {});
-    else done();
-  });
+  function exportPng(svg) {
+    var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var canvas = document.createElement("canvas");
+        canvas.width = 2560; canvas.height = 640;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 2560, 640);
+        canvas.toBlob(function (out) {
+          URL.revokeObjectURL(url);
+          if (out) downloadBlob("banner.png", out); else alert(T("errExport"));
+        }, "image/png");
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        alert(T("errExport"));
+      }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); alert(T("errExport")); };
+    img.src = url;
+  }
 
-  // стартовий приклад, щоб сторінка не була порожньою
-  $("name").value = "John Doe";
-  $("handle").value = "johndoe";
-  $("role").value = "Full-stack developer";
-  $("about").value = "I build simple useful things and care about readable code.";
-  $("stack").value = "Python, FastAPI, React, Docker";
-  palette = PRESETS.indigo.slice();
+  function flashButton(btn, text) {
+    var original = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", original);
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = original; }, 1400);
+  }
+
+  function bind() {
+    $("avatarFile").addEventListener("change", function (e) { loadFile(e.target.files[0]); });
+    var drop = $("drop");
+    ["dragenter", "dragover"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+    });
+    drop.addEventListener("drop", function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      loadFile(f);
+    });
+
+    FIELDS.forEach(function (id) {
+      $(id).addEventListener("input", render);
+    });
+    ["cBg", "cPr", "cAc", "cTx"].forEach(function (id) {
+      $(id).addEventListener("input", render);
+    });
+
+    document.querySelectorAll("[data-template]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.template = b.getAttribute("data-template");
+        document.querySelectorAll("[data-template]").forEach(function (x) { x.classList.toggle("active", x === b); });
+        render();
+      });
+    });
+    document.querySelectorAll("[data-lang]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        applyLanguage(b.getAttribute("data-lang"));
+        render();
+      });
+    });
+
+    $("outLang").addEventListener("change", function () {
+      state.outLangManual = true; state.outLang = $("outLang").value; render();
+    });
+    $("bannerFile").addEventListener("change", render);
+
+    $("resetPalette").addEventListener("click", function () {
+      if (!state.paletteColors.length) { setRoles(C.PRESETS.indigo); }
+      else { setRoles(C.deriveRoles(state.paletteColors)); }
+      render();
+    });
+    $("presetIndigo").addEventListener("click", function () { setRoles(C.PRESETS.indigo); render(); });
+    $("presetMoss").addEventListener("click", function () { setRoles(C.PRESETS.moss); render(); });
+
+    $("reset").addEventListener("click", function () {
+      try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+      state.avatar = null; state.paletteColors = []; state.outLangManual = false;
+      FIELDS.forEach(function (id) { $(id).value = ""; });
+      $("avatarPreview").textContent = ""; $("avatarFile").value = "";
+      $("outLang").value = state.lang; $("bannerFile").value = "banner.png";
+      setRoles(C.PRESETS.indigo);
+      render();
+    });
+
+    $("dlSvg").addEventListener("click", function () {
+      if (state.svg) downloadBlob("banner.svg", new Blob([state.svg], { type: "image/svg+xml" }));
+    });
+    $("dlPng").addEventListener("click", function () { if (state.svg) exportPng(state.svg); });
+    $("dlReadme").addEventListener("click", function () {
+      if (state.readme) downloadBlob("README.md", new Blob([state.readme], { type: "text/markdown" }));
+    });
+    $("copyReadme").addEventListener("click", function () {
+      if (!state.readme) return;
+      var btn = $("copyReadme");
+      var done = function () { flashButton(btn, T("copied")); };
+      if (navigator.clipboard) navigator.clipboard.writeText(state.readme).then(done).catch(function () {});
+      else done();
+    });
+  }
+
+  // ---------- init ----------
+  state.lang = detectLang();
+  state.outLang = state.lang;
+  var restored = loadState();
+  if (!restored) {
+    Object.keys(DEFAULTS).forEach(function (k) { $(k).value = DEFAULTS[k]; });
+    setRoles(C.PRESETS.indigo);
+  }
+  document.querySelectorAll("[data-template]").forEach(function (x) {
+    x.classList.toggle("active", x.getAttribute("data-template") === state.template);
+  });
+  $("outLang").value = state.outLang;
+  $("bannerFile").value = state.bannerFile;
+  applyLanguage(state.lang);
+  bind();
   render();
 })();
 </script>
