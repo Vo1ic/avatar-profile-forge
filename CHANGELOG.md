@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.7.0 — 2026-12-18
+
+Usability restructure: compact two-card input column, tabbed output workspace, collapsible details.
+
+### Added
+- **Tabbed output workspace** in the right card: `README.md` · `AI prompts` · `Kit & export`. Only one panel is shown at a time (the previous page was a ~3000px stack); the AI prompt pack now lives inside the workspace instead of a separate far-below section.
+- Full ARIA tabs: `role=tablist/tab/tabpanel`, `aria-selected`, roving `tabindex`, ArrowLeft/ArrowRight/Home/End keyboard navigation; active tab saved in `localStorage` (`apf_tab`).
+- Header nav "AI prompts" switches directly to the prompts tab and scrolls to the output card.
+- **Collapsible "More profile details (currently, links)"** section in the avatar card (auto-opens when restored fields are non-empty).
+- Kit tab: file list chips, dedicated **Download profile kit** button (`dlKit2`), and publish steps; **Download kit** is now the primary action in the preview bar next to PNG/SVG.
+- Left column split into two cards: `1 · Avatar & details` and `2 · Banner style`, with aligned example-avatar row.
+
+### Changed
+- Section headings renumbered: `1` Avatar, `2` Style, `3` Preview & export; compact hero/pills; preview bar export order (Kit → PNG → SVG).
+- Preview card and tabs reduce desktop page height by ~2×; tests still 22/22; headless Chromium E2E verified tabs, keyboard switching, theme toggle, demo avatar/background, and kit ZIP generation.
+
 ## v0.6.0 — 2026-12-18
 
 Design refresh (first pass of the 0.10.0 loop): new visual system, themes, toasts, contrast badges.

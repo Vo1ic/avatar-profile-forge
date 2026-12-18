@@ -172,6 +172,28 @@
   .prompt-item .tip { color: var(--muted); font-size: .78rem; margin: 0; }
   .prompt-item .btn { align-self: flex-start; }
 
+
+  .col-left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .more { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .more summary { cursor: pointer; color: var(--muted); font-size: .82rem; font-weight: 600; list-style: none; display: flex; gap: 7px; align-items: center; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::before { content: "+"; font-family: var(--mono); color: var(--accent); width: 12px; }
+  .more[open] summary::before { content: "–"; }
+  .more summary:hover { color: var(--text); }
+  .col-left > .card { width: 100%; }
+  .tab-bar { display: flex; gap: 2px; margin-top: 16px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tab-btn { border: 0; background: transparent; color: var(--muted); padding: 9px 12px; font-size: .84rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; margin-bottom: -1px; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-panel { padding-top: 14px; }
+  .tab-panel[hidden] { display: none; }
+  .tab-panel > h2:first-child, .tab-panel > span + h2 { margin-top: 0; }
+  .pane-title { font-size: .95rem; margin: 0; font-weight: 700; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+  .file-chips code { font-family: var(--mono); font-size: .74rem; color: var(--text); background: var(--input-bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .prompt-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  @media (max-width: 900px) { .col-left { gap: 14px; } }
+
   .toast-wrap { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: min(92vw, 440px); }
   .toast { pointer-events: auto; background: var(--toast-bg); color: var(--toast-fg); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 14px; font-size: .86rem; box-shadow: var(--shadow); animation: toastIn .18s ease-out; }
   .toast.error { border-color: var(--danger); }
@@ -198,7 +220,7 @@
       <a href="#card-avatar" data-i18n="navAvatar">Avatar</a>
       <a href="#templates" data-i18n="navStyle">Style</a>
       <a href="#card-output" data-i18n="navOutput">Output</a>
-      <a href="#promptCard" data-i18n="navPrompts">AI prompts</a>
+      <a href="#card-output" data-tab-link="prompts" data-i18n="navPrompts">AI prompts</a>
       <a href="examples.html" data-i18n="navExamples">Examples</a>
     </nav>
     <div class="top-right">
@@ -230,7 +252,9 @@
   </div>
 
   <div class="layout">
-    <section class="card" id="card-avatar">
+    <div class="col-left">
+      <section class="card" id="card-avatar">
+
       <h2 data-i18n="sec1">1 · Avatar &amp; details</h2>
       <label class="drop" id="drop" for="avatarFile">
         <div id="avatarPreview"></div>
@@ -238,8 +262,8 @@
         <small data-i18n="dropSub">PNG, JPG, WebP, SVG · up to 2 MB · processed locally</small>
         <input id="avatarFile" type="file" accept="image/*">
       </label>
-      <div class="actions" style="justify-content:center;margin-top:8px">
-        <span class="hint" style="margin:0" data-i18n="tryExample">Or try a real example avatar:</span>
+      <div class="actions" style="justify-content:center;margin-top:9px;gap:6px">
+        <span class="hint" style="margin:0 0 1px;flex-basis:100%;text-align:center" data-i18n="tryExample">Or try a real example avatar:</span>
         <button class="btn small" type="button" data-example="examples/img/avatar-amber.jpg" data-i18n="exAmber">Amber portrait</button>
         <button class="btn small" type="button" data-example="examples/img/avatar-fox.jpg" data-i18n="exFox">Neon fox</button>
       </div>
@@ -261,24 +285,29 @@
       <label for="about" data-i18n="lbAbout">About (1–2 sentences)</label>
       <textarea id="about" data-i18n-ph="phAbout" placeholder="I build simple useful things and care about readable code."></textarea>
 
-      <label for="currently" data-i18n="lbCurrently">Currently (optional)</label>
-      <input id="currently" type="text" data-i18n-ph="phCurrently" placeholder="building Avatar Profile Forge · learning Rust">
-
       <label for="stack" data-i18n="lbStack">Stack (comma separated)</label>
       <input id="stack" type="text" data-i18n-ph="phStack" placeholder="Python, FastAPI, React, Docker">
 
-      <div class="row">
-        <div>
-          <label for="website" data-i18n="lbWebsite">Website / portfolio</label>
-          <input id="website" type="url" data-i18n-ph="phWebsite" placeholder="https://example.com">
-        </div>
-        <div>
-          <label for="contact" data-i18n="lbContact">Telegram / email (optional)</label>
-          <input id="contact" type="text" data-i18n-ph="phContact" placeholder="@nick or mail@example.com">
-        </div>
-      </div>
+      <details class="more" id="moreDetails">
+        <summary data-i18n="moreDetails">More profile details (currently, links)</summary>
+        <label for="currently" data-i18n="lbCurrently">Currently (optional)</label>
+        <input id="currently" type="text" data-i18n-ph="phCurrently" placeholder="building Avatar Profile Forge · learning Rust">
 
-      <h2 class="mt" data-i18n="secTemplate">Banner style</h2>
+        <div class="row">
+          <div>
+            <label for="website" data-i18n="lbWebsite">Website / portfolio</label>
+            <input id="website" type="url" data-i18n-ph="phWebsite" placeholder="https://example.com">
+          </div>
+          <div>
+            <label for="contact" data-i18n="lbContact">Telegram / email (optional)</label>
+            <input id="contact" type="text" data-i18n-ph="phContact" placeholder="@nick or mail@example.com">
+          </div>
+        </div>
+      </details>
+      </section>
+
+      <section class="card" id="card-style">
+<h2 class="mt" data-i18n="secTemplate">Banner style</h2>
       <div class="seg" id="templates" role="group" aria-label="Banner style">
         <button type="button" data-template="classic" class="active" aria-pressed="true" title="Classic"><svg class="tpl-thumb" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><rect width="120" height="36" rx="5" fill="#0d1726"/><rect width="120" height="36" rx="5" fill="url(#tg1)"/><defs><linearGradient id="tg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17233a"/><stop offset="1" stop-color="#2c6fb8"/></linearGradient></defs><circle cx="21" cy="18" r="10" fill="#e6edf3" opacity="0.92"/><circle cx="21" cy="18" r="10" fill="none" stroke="#f2cc60" stroke-width="1.5"/><rect x="38" y="10" width="40" height="6" rx="2" fill="#e6edf3"/><rect x="38" y="20" width="26" height="3" rx="1.5" fill="#f2cc60"/></svg><span data-i18n="tplClassic">Classic</span></button>
         <button type="button" data-template="split" aria-pressed="false" title="Split"><svg class="tpl-thumb" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><rect width="120" height="36" rx="5" fill="#0d1726"/><path d="M0 0h44L36 36H0Z" fill="#2c6fb8"/><path d="M44 0L36 36h4L48 0Z" fill="#f2cc60"/><circle cx="22" cy="18" r="9" fill="#e6edf3" opacity="0.92"/><rect x="56" y="10" width="38" height="6" rx="2" fill="#e6edf3"/><rect x="56" y="20" width="25" height="3" rx="1.5" fill="#f2cc60"/></svg><span data-i18n="tplSplit">Split</span></button>
@@ -319,19 +348,27 @@
         <button class="btn" id="reset" type="button" data-i18n="btnResetAll">Reset everything</button>
       </div>
       <p class="hint" data-i18n="paletteHint">Colors are extracted from your avatar with deterministic k-means (5 colors), then tuned for readability. You can edit any role above.</p>
-    </section>
+      </section>
+    </div>
 
     <section class="card" id="card-output">
+
       <h2><span data-i18n="secBanner">2 · Banner</span> <span class="tag" id="fileSizeTag"></span></h2>
       <div class="banner-box" id="bannerBox"></div>
       <div class="palette" id="palette"></div>
       <div class="actions">
-        <button class="btn small" id="dlSvg" type="button" data-i18n="dlSvg">Download banner.svg</button>
+        <button class="btn primary" id="dlKit" type="button" data-i18n="dlKit">Download profile kit (.zip)</button>
         <button class="btn small" id="dlPng" type="button" data-i18n="dlPng">Download banner.png (2×)</button>
+        <button class="btn small" id="dlSvg" type="button" data-i18n="dlSvg">Download banner.svg</button>
       </div>
       <p class="hint" data-i18n="bannerHint">1280×320. PNG is rendered at 2560×640 and is the safe choice for GitHub. SVG is smaller and stays sharp; click any swatch to copy its HEX.</p>
+      <div class="tab-bar" role="tablist" aria-label="Output tabs">
+        <button class="tab-btn active" id="tabbtn-readme" type="button" role="tab" aria-selected="true" aria-controls="tab-readme" data-tab="readme" data-i18n="tabReadme">README.md</button>
+        <button class="tab-btn" id="tabbtn-prompts" type="button" role="tab" aria-selected="false" aria-controls="tab-prompts" data-tab="prompts" tabindex="-1" data-i18n="tabPrompts">AI prompts</button>
+        <button class="tab-btn" id="tabbtn-kit" type="button" role="tab" aria-selected="false" aria-controls="tab-kit" data-tab="kit" tabindex="-1" data-i18n="tabKit">Kit</button>
+      </div>
 
-      <h2 class="mt" data-i18n="secReadme">3 · README.md</h2>
+      <div class="tab-panel" id="tab-readme" role="tabpanel" aria-labelledby="tabbtn-readme">
       <div class="inline-controls">
         <div>
           <label for="outLang" data-i18n="lbReadmeLang">README language</label>
@@ -352,18 +389,17 @@
       <div class="actions">
         <button class="btn small" id="copyReadme" type="button" data-i18n="copyReadme">Copy README</button>
         <button class="btn small" id="dlReadme" type="button" data-i18n="dlReadme">Download README.md</button>
-        <button class="btn small primary" id="dlKit" type="button" data-i18n="dlKit">Download profile kit (.zip)</button>
       </div>
-      <p class="hint" data-i18n="kitHint">Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md</p>
       <ol class="steps">
         <li data-i18n-html="step1">Create a public repository named after your GitHub handle (e.g. <code>username/username</code>).</li>
         <li data-i18n-html="step2">Add <code>banner.png</code> (or <code>banner.svg</code>) and <code>README.md</code> from this tool to the repository root.</li>
         <li data-i18n-html="step3">Commit and open your GitHub profile. Done.</li>
       </ol>
-    </section>
-  </div>
+      </div>
 
-  <section class="card prompt-card" id="promptCard">
+      <div class="tab-panel" id="tab-prompts" role="tabpanel" aria-labelledby="tabbtn-prompts" hidden>
+        <span id="promptCard"></span>
+
     <h2><span data-i18n="secPrompts">4 · AI image prompt pack</span> <span class="tag" id="promptVibeTag"></span></h2>
     <p class="hint" data-i18n-html="promptLead">Workflow: describe your subject (one line) → pick a vibe → copy the prompts into Midjourney, Flux, SDXL or DALL·E → upload the generated art above as <b>AI background</b> and export the finished banner + README. Four prompt slots are tuned to the exact assets this page builds.</p>
     <div class="inline-controls prompt-controls" style="margin-top:12px">
@@ -406,7 +442,27 @@
       <button class="btn small" id="copyAllPrompts" type="button" data-i18n="copyAllPrompts">Copy all prompts</button>
       <button class="btn small" id="dlPromptsMd" type="button" data-i18n="dlPromptsMd">Download prompts.md</button>
     </div>
-  </section>
+      </div>
+
+      <div class="tab-panel" id="tab-kit" role="tabpanel" aria-labelledby="tabbtn-kit" hidden>
+      <h3 class="pane-title" data-i18n="kitTabTitle">What's inside the kit</h3>
+      <p class="hint" style="margin-top:4px" data-i18n="kitLead">Everything needed to publish your GitHub profile repository in one archive:</p>
+      <div class="file-chips">
+        <code>README.md</code><code>banner.png</code><code>banner.svg</code><code>prompts.md</code><code>prompts.json</code><code>SETUP.md</code><code>CHECKSUMS.txt</code>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="dlKit2" type="button" data-i18n="dlKit">Download profile kit (.zip)</button>
+      </div>
+      <p class="hint" data-i18n="kitHint">Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md</p>
+      <h3 class="pane-title" style="margin-top:20px" data-i18n="kitPublishTitle">Publish in 3 steps</h3>
+      <ol class="steps">
+        <li data-i18n-html="step1">Create a public repository named after your GitHub handle (e.g. <code>username/username</code>).</li>
+        <li data-i18n-html="step2">Add <code>banner.png</code> (or <code>banner.svg</code>) and <code>README.md</code> from this tool to the repository root.</li>
+        <li data-i18n-html="step3">Commit and open your GitHub profile. Done.</li>
+      </ol>
+      </div>
+    </section>
+  </div>
 
   <p class="foot" data-i18n-html="foot">Avatar Profile Forge — free, open source (MIT). Built by Пень (<code>pen_les</code>) · for a full avatar-led profile design visit <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a>.</p>
 </div>
@@ -429,7 +485,7 @@
       contrastText: "Text/bg", contrastPrimary: "Primary/bg", contrastAccent: "Accent/bg", contrastOk: "passes", contrastLow: "low",
 
       examplesLink: "Real examples", examplesCta: "See real examples generated with a free no-key image API →",
-      tryExample: "Or try a real example avatar:", exAmber: "Amber portrait", exFox: "Neon fox", errExample: "Could not load the example avatar (open the app over http/https).",
+      tryExample: "Or try a real example avatar:", moreDetails: "More profile details (currently, links)", exAmber: "Amber portrait", exFox: "Neon fox", errExample: "Could not load the example avatar (open the app over http/https).",
 
       heroTitle: "Your avatar is a <span>palette, banner and README</span>.",
       heroLead: "Drop an image — get matching colors, a 1280×320 GitHub banner (SVG/PNG), a ready <code>README.md</code> and an AI image prompt pack for Midjourney / Flux / SDXL. Paste the generated art back as your banner background. Everything runs in your browser; your files are never uploaded.",
@@ -450,7 +506,7 @@
       btnResetAll: "Reset everything",
       paletteHint: "Colors are extracted from your avatar with deterministic k-means (5 colors), then tuned for readability. You can edit any role above.",
       contrastWarn: "Low contrast: text or accent may be hard to read on the background.",
-      secBanner: "2 · Banner", dlSvg: "Download banner.svg", dlPng: "Download banner.png (2×)",
+      secBanner: "3 · Preview & export", dlSvg: "Download banner.svg", dlPng: "Download banner.png (2×)",
       bannerHint: "1280×320. PNG is rendered at 2560×640 and is the safe choice for GitHub. SVG is smaller and stays sharp; click any swatch to copy its HEX.",
       secReadme: "3 · README.md", lbReadmeLang: "README language", optEn: "English", optUk: "Українська",
       lbBannerFile: "Banner file in README", optPng: "banner.png (recommended)", optSvg: "banner.svg",
@@ -471,7 +527,7 @@
       bgTitle: "AI background (optional)", bgDrop: "Upload AI-generated art", bgSub: "Used as full-bleed banner background",
       bgLoaded: "AI background ready — adjust scrim below", bgNeeded: "Upload AI art, or pick another style",
       lbScrim: "Dark scrim", btnClearBg: "Remove background",
-      secPrompts: "4 · AI image prompt pack",
+      secPrompts: "AI image prompt pack",
       promptLead: "Workflow: describe your subject (one line) → pick a vibe → copy the prompts into Midjourney, Flux, SDXL or DALL·E → upload the generated art above as <b>AI background</b> and export the finished banner + README. Four prompt slots are tuned to the exact assets this page builds.",
       promptNote: "Prompts are in English — image models handle it best. The detected vibe values come from your avatar pixels (brightness, saturation, temperature, contrast, edge detail), measured locally. This page has no vision model, so the subject comes from your words and the palette from your avatar.",
       lbVibe: "Style vibe", vibeAuto: "Auto (recommended)", vibeWorkshop: "Moss Workshop", vibeNeon: "Neon Studio", vibeArchive: "Archival Terminal", vibeMinimal: "Minimal Editorial", vibeCosmic: "Cosmic Ink",
@@ -491,6 +547,9 @@
       dlPromptsMd: "Download prompts.md", dlKit: "Download profile kit (.zip)", kitRendering: "Rendering kit…",
       kitHint: "Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
       subjectIdeas: "Ideas", errKit: "Could not build the kit in this browser.",
+      tabReadme: "README.md", tabPrompts: "AI prompts", tabKit: "Kit & export",
+      kitTabTitle: "What's inside the kit", kitLead: "Everything needed to publish your GitHub profile repository in one archive:",
+      kitPublishTitle: "Publish in 3 steps",
 
     },
     uk: {
@@ -501,7 +560,7 @@
       contrastText: "Текст/фон", contrastPrimary: "Основний/фон", contrastAccent: "Акцент/фон", contrastOk: "ок", contrastLow: "мало",
 
       examplesLink: "Реальні приклади", examplesCta: "Подивитися реальні приклади, згенеровані безкоштовним API без ключа →",
-      tryExample: "Або спробуй реальний приклад аватара:", exAmber: "Бурштиновий портрет", exFox: "Неонова лисиця", errExample: "Не вдалося завантажити приклад аватара (відкрий застосунок через http/https).",
+      tryExample: "Або спробуй реальний приклад аватара:", moreDetails: "Більше деталей профілю (зараз, посилання)", exAmber: "Бурштиновий портрет", exFox: "Неонова лисиця", errExample: "Не вдалося завантажити приклад аватара (відкрий застосунок через http/https).",
 
       heroTitle: "Твій аватар — це <span>палітра, банер і README</span>.",
       heroLead: "Завантаж картинку — інструмент витягне кольори, зробить SVG/PNG-банер 1280×320 для GitHub, готовий <code>README.md</code> і AI-пакет промптів для Midjourney / Flux / SDXL. Згенерований арт встав обратно як фон банера. Усе працює у браузері; файли нікуди не надсилаються.",
@@ -522,7 +581,7 @@
       btnResetAll: "Скинути все",
       paletteHint: "Кольори витягуються з аватара детермінованим k-means (5 кольорів) і доводяться до читабельності. Будь-яку роль можна змінити вище.",
       contrastWarn: "Низький контраст: текст або акцент погано читаються на фоні.",
-      secBanner: "2 · Банер", dlSvg: "Завантажити banner.svg", dlPng: "Завантажити banner.png (2×)",
+      secBanner: "3 · Перегляд і експорт", dlSvg: "Завантажити banner.svg", dlPng: "Завантажити banner.png (2×)",
       bannerHint: "1280×320. PNG рендериться у 2560×640 і є безпечним вибором для GitHub. SVG легший і лишається чітким; клік по світчу копіює HEX.",
       secReadme: "3 · README.md", lbReadmeLang: "Мова README", optEn: "English", optUk: "Українська",
       lbBannerFile: "Файл банера в README", optPng: "banner.png (рекомендовано)", optSvg: "banner.svg",
@@ -543,7 +602,7 @@
       bgTitle: "AI-фон (необов'язково)", bgDrop: "Завантаж AI-арт", bgSub: "Стане фоном банера на весь екран",
       bgLoaded: "AI-фон готовий — підкрути затемнення нижче", bgNeeded: "Завантаж AI-арт або вибери інший стиль",
       lbScrim: "Затемнення", btnClearBg: "Прибрати фон",
-      secPrompts: "4 · AI-пакет промптів",
+      secPrompts: "AI-пакет промптів",
       promptLead: "Як це працює: опиши сюжет одним рядком → вибери вайб → скопіюй промпти в Midjourney, Flux, SDXL чи DALL·E → завантаж згенерований арт вище як <b>AI-фон</b> і експортуй готовий банер + README. Чотири слоти промптів підігнані під конкретні активи, які будує ця сторінка.",
       promptNote: "Промпти англійською — моделі зображень так працюють краще. Визначені значення вайбу взяті з пікселів твого аватара (яскравість, насиченість, температура, контраст, деталізація) і пораховані локально. Тут немає vision-моделі, тож сюжет береться з твоїх слів, а палітра — з аватара.",
       lbVibe: "Стиль-вайб", vibeAuto: "Авто (рекомендовано)", vibeWorkshop: "Мохова майстерня", vibeNeon: "Неонова студія", vibeArchive: "Архівний термінал", vibeMinimal: "Мінімал-редакція", vibeCosmic: "Космічне чорнило",
@@ -563,6 +622,9 @@
       dlPromptsMd: "Завантажити prompts.md", dlKit: "Завантажити набір профілю (.zip)", kitRendering: "Збираю набір…",
       kitHint: "Набір = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
       subjectIdeas: "Ідеї", errKit: "Не вдалося зібрати набір у цьому браузері.",
+      tabReadme: "README.md", tabPrompts: "AI-промпти", tabKit: "Набір",
+      kitTabTitle: "Що в наборі", kitLead: "Усе, щоб опублікувати репозиторій GitHub-профілю, одним архівом:",
+      kitPublishTitle: "Опублікувати за 3 кроки",
 
     }
   };
@@ -949,11 +1011,10 @@
   }
 
   function downloadKit() {
-    var btn = $("dlKit");
-    var original = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = T("kitRendering");
-    var finish = function () { btn.disabled = false; btn.textContent = original; };
+    var btns = [$("dlKit"), $("dlKit2")].filter(Boolean);
+    var originals = btns.map(function (b) { return b.textContent; });
+    btns.forEach(function (b) { b.disabled = true; b.textContent = T("kitRendering"); });
+    var finish = function () { btns.forEach(function (b, i) { b.disabled = false; b.textContent = originals[i]; }); };
     renderPngBlob(state.svg).then(function (pngBlob) {
       return pngBlob.arrayBuffer().then(function (ab) {
         var pngBytes = new Uint8Array(ab);
@@ -1024,6 +1085,22 @@
     btn.setAttribute("data-label", original);
     btn.textContent = text;
     setTimeout(function () { btn.textContent = original; }, 1400);
+  }
+
+  function activateTab(name, focusBtn) {
+    var names = ["readme", "prompts", "kit"];
+    if (names.indexOf(name) === -1) name = "readme";
+    document.querySelectorAll(".tab-btn").forEach(function (b) {
+      var on = b.getAttribute("data-tab") === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      if (on && focusBtn) b.focus();
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (p) {
+      p.hidden = p.id !== "tab-" + name;
+    });
+    try { localStorage.setItem("apf_tab", name); } catch (e) { /* ignore */ }
   }
 
   function bind() {
@@ -1179,7 +1256,27 @@
       render();
       flashButton($("fixContrast"), T(fixed.changed ? "contrastFixed" : "contrastAlready"));
     });
-    $("dlKit").addEventListener("click", downloadKit);
+    document.querySelectorAll("#dlKit, #dlKit2").forEach(function (b) { b.addEventListener("click", downloadKit); });
+
+    document.querySelectorAll(".tab-btn").forEach(function (b) {
+      b.addEventListener("click", function () { activateTab(b.getAttribute("data-tab"), false); });
+      b.addEventListener("keydown", function (e) {
+        var names = ["readme", "prompts", "kit"];
+        var i = names.indexOf(b.getAttribute("data-tab"));
+        if (e.key === "ArrowRight") { e.preventDefault(); activateTab(names[(i + 1) % names.length], true); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); activateTab(names[(i - 1 + names.length) % names.length], true); }
+        else if (e.key === "Home") { e.preventDefault(); activateTab(names[0], true); }
+        else if (e.key === "End") { e.preventDefault(); activateTab(names[names.length - 1], true); }
+      });
+    });
+    document.querySelectorAll("[data-tab-link]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        activateTab(a.getAttribute("data-tab-link"), false);
+        var out = $("card-output");
+        if (out && out.scrollIntoView) out.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
     $("themeToggle").addEventListener("click", function () {
       var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       applyTheme(next, true);
@@ -1194,6 +1291,8 @@
   if (!restored) {
     Object.keys(DEFAULTS).forEach(function (k) { $(k).value = DEFAULTS[k]; });
     setRoles(C.PRESETS.indigo);
+  } else if ($("currently").value || $("website").value || $("contact").value) {
+    $("moreDetails").open = true;
   }
   $("outLang").value = state.outLang;
   $("bannerFile").value = state.bannerFile;
@@ -1209,6 +1308,9 @@
   applyTheme(savedTheme === "light" ? "light" : "dark", false);
   applyLanguage(state.lang);
   bind();
+  var savedTab = null;
+  try { savedTab = localStorage.getItem("apf_tab"); } catch (e) { /* ignore */ }
+  activateTab(savedTab || "readme", false);
   render();
 })();
 </script>
