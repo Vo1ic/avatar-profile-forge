@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.8.0 — 2026-12-18
+
+One-click full demos + shareable config links.
+
+### Added
+- **Full demo presets** in the hero: *Moss Workshop* and *Neon Studio* load the real generated example avatar + AI background through the full pipeline (palette/vibe/analysis), fill demo profile fields, set template (AI Art), scrim, vibe and subject, then render — one click shows the finished product.
+- **Copy share link** (`#cfg=...`): encodes profile fields, palette roles, palette colors, template, vibe, platform, subject, scrim, bgPos, README settings and (when they are bundled examples) avatar/background paths as compact base64url JSON; updates the address bar and copies the link. Opening a shared link restores everything, including fetching bundled example avatars/backgrounds; user-uploaded images are never embedded in links.
+- `core.js`: `encodeShare()` / `decodeShare()` base64url UTF-8 JSON helpers with validation (arrays/invalid payloads rejected); 23 Node tests.
+- Async `loadFile` / `loadBackground` now return Promises and track `avatarSrc` / `bgSrcUrl` for safe sharing and demos.
+
+### Verified
+- Headless Chromium E2E: Moss Workshop demo → fields Olena K., AI background + avatar images embedded, template AI Art, vibe Moss Workshop → Copy share link → open `#cfg=` URL in a fresh page → fields, avatar, background, template, vibe, scrim all restored. 23/23 tests pass.
+
 ## v0.7.0 — 2026-12-18
 
 Usability restructure: compact two-card input column, tabbed output workspace, collapsible details.

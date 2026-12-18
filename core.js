@@ -875,6 +875,30 @@
     return out;
   }
 
+  // ---------- compact share-link encoding ----------
+  function encodeShare(obj) {
+    var json = JSON.stringify(obj == null ? {} : obj);
+    var bytes = utf8Bytes(json);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    var b64 = (typeof btoa === "function" ? btoa(bin) : Buffer.from(bytes).toString("base64"));
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function decodeShare(str) {
+    try {
+      if (typeof str !== "string" || !/^[A-Za-z0-9_-]+$/.test(str)) return null;
+      var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bin = typeof atob === "function" ? atob(b64) : Buffer.from(b64, "base64").toString("binary");
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var json = typeof TextDecoder !== "undefined" ? new TextDecoder().decode(bytes) : decodeURIComponent(escape(bin));
+      var obj = JSON.parse(json);
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : null;
+    } catch (e) { return null; }
+  }
+
   var api = {
     hexToRgb: hexToRgb,
     rgbToHex: rgbToHex,
@@ -909,6 +933,8 @@
     buildPromptsMarkdown: buildPromptsMarkdown,
     crc32: crc32,
     buildZip: buildZip,
+    encodeShare: encodeShare,
+    decodeShare: decodeShare,
     PRESETS: {
       indigo: deriveRoles(["#0d1117", "#161b22", "#58a6ff", "#f2cc60", "#e6edf3"]),
       moss: deriveRoles(["#1C2A1A", "#2e3f25", "#4F7A3A", "#D9A441", "#E8DCC0"])

@@ -312,3 +312,16 @@ test("buildZip: writes store-method zip with valid headers, EOCD, UTF-8 names an
   assert.equal(buf.readUInt16LE(cd2 + 8) & 0x0800, 0x0800, "UTF-8 flag set");
   assert.equal(buf.subarray(cd2 + 46, cd2 + 46 + buf.readUInt16LE(cd2 + 28)).toString("utf8"), "prompts/привіт.txt");
 });
+
+test("share encoding: base64url roundtrip with unicode, invalid returns null", () => {
+  const cfg = { v: 1, fields: { name: "Олена K.", role: "Dev & gardener 🌿" }, template: "art", colors: { bg: "#200a4a" } };
+  const enc = C.encodeShare(cfg);
+  assert.match(enc, /^[A-Za-z0-9_-]+$/);
+  assert.ok(!/[+/=]/.test(enc));
+  assert.deepEqual(C.decodeShare(enc), cfg);
+  assert.equal(C.decodeShare("not*valid"), null);
+  assert.equal(C.decodeShare(""), null);
+  assert.equal(C.decodeShare("aGVsbG8"), null, "valid base64 but not a JSON object");
+  assert.equal(C.decodeShare(C.encodeShare([1, 2, 3])), null, "arrays rejected");
+  assert.equal(C.decodeShare(null), null);
+});

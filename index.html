@@ -83,6 +83,7 @@
   h1 span { background: linear-gradient(95deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lead { color: var(--muted); margin: 0; font-size: 1rem; max-width: 780px; }
   .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; font-size: .8rem; color: var(--muted); }
   .pill { font-size: .76rem; color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 10px; }
 
   .layout { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -249,6 +250,11 @@
       <span class="pill" data-i18n="pillPrompts">AI prompt pack · EN/UA UI</span>
       <span class="pill" data-i18n="pillKit">One-click profile kit .zip</span>
     </div>
+    <div class="demo-row">
+      <span data-i18n="demoLabel">Full demos:</span>
+      <button class="btn small" type="button" data-demo="workshop" data-i18n="demoWorkshop">Moss Workshop</button>
+      <button class="btn small" type="button" data-demo="neon" data-i18n="demoNeon">Neon Studio</button>
+    </div>
   </div>
 
   <div class="layout">
@@ -360,6 +366,7 @@
         <button class="btn primary" id="dlKit" type="button" data-i18n="dlKit">Download profile kit (.zip)</button>
         <button class="btn small" id="dlPng" type="button" data-i18n="dlPng">Download banner.png (2×)</button>
         <button class="btn small" id="dlSvg" type="button" data-i18n="dlSvg">Download banner.svg</button>
+        <button class="btn small" id="copyShare" type="button" data-i18n="shareBtn">Copy share link</button>
       </div>
       <p class="hint" data-i18n="bannerHint">1280×320. PNG is rendered at 2560×640 and is the safe choice for GitHub. SVG is smaller and stays sharp; click any swatch to copy its HEX.</p>
       <div class="tab-bar" role="tablist" aria-label="Output tabs">
@@ -548,6 +555,9 @@
       kitHint: "Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
       subjectIdeas: "Ideas", errKit: "Could not build the kit in this browser.",
       tabReadme: "README.md", tabPrompts: "AI prompts", tabKit: "Kit & export",
+      demoLabel: "Full demos:", demoWorkshop: "Moss Workshop", demoNeon: "Neon Studio", demoLoaded: "Demo loaded — avatar, AI background, palette & prompts updated",
+      shareBtn: "Copy share link", shareCopied: "Share link copied ✓", shareError: "Could not copy the link",
+
       kitTabTitle: "What's inside the kit", kitLead: "Everything needed to publish your GitHub profile repository in one archive:",
       kitPublishTitle: "Publish in 3 steps",
 
@@ -623,6 +633,9 @@
       kitHint: "Набір = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
       subjectIdeas: "Ідеї", errKit: "Не вдалося зібрати набір у цьому браузері.",
       tabReadme: "README.md", tabPrompts: "AI-промпти", tabKit: "Набір",
+      demoLabel: "Повні демо:", demoWorkshop: "Мохова майстерня", demoNeon: "Неонова студія", demoLoaded: "Демо завантажено — аватар, AI-фон, палітра й промпти оновлено",
+      shareBtn: "Копіювати посилання", shareCopied: "Посилання скопійовано ✓", shareError: "Не вдалося скопіювати посилання",
+
       kitTabTitle: "Що в наборі", kitLead: "Усе, щоб опублікувати репозиторій GitHub-профілю, одним архівом:",
       kitPublishTitle: "Опублікувати за 3 кроки",
 
@@ -636,7 +649,7 @@
   };
   var FIELDS = ["name", "handle", "role", "about", "currently", "stack", "website", "contact"];
   var KEY = "apf_state_v2";
-  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "" };
+  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, avatarSrc: null, bgSrcUrl: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "" };
 
   function T(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
 
@@ -888,37 +901,41 @@
     return false;
   }
 
-  function loadFile(file) {
-    if (!file) return;
-    if (!/^image\//.test(file.type)) { showToast(T("errType"), "error"); return; }
-    if (file.size > 2 * 1024 * 1024) { showToast(T("errSize"), "error"); return; }
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      var img = new Image();
-      img.onload = function () {
-        var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
-        var min = Math.min(w, h), sx = Math.floor((w - min) / 2), sy = Math.floor((h - min) / 2);
-        try {
-          var av = document.createElement("canvas"); av.width = 256; av.height = 256;
-          av.getContext("2d").drawImage(img, sx, sy, min, min, 0, 0, 256, 256);
-          state.avatar = av.toDataURL("image/png");
-          var prev = $("avatarPreview"); prev.textContent = "";
-          var pimg = document.createElement("img"); pimg.src = state.avatar; pimg.alt = "avatar"; prev.appendChild(pimg);
-          var sm = document.createElement("canvas"); sm.width = 96; sm.height = 96;
-          var sctx = sm.getContext("2d"); sctx.drawImage(img, sx, sy, min, min, 0, 0, 96, 96);
-          var pixels = sctx.getImageData(0, 0, 96, 96).data;
-          state.analysis = C.analyzePixels(pixels, 96, 96);
-          var extracted = C.extractPalette(pixels, 5);
-          setRoles(C.deriveRoles(extracted));
-        } catch (err) {
-          try { state.avatar = e.target.result; } catch (e2) { /* ignore */ }
-        }
-        render();
+  function loadFile(file, srcUrl) {
+    return new Promise(function (resolve) {
+      if (!file) { resolve(false); return; }
+      if (!/^image\//.test(file.type)) { showToast(T("errType"), "error"); resolve(false); return; }
+      if (file.size > 2 * 1024 * 1024) { showToast(T("errSize"), "error"); resolve(false); return; }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+          var min = Math.min(w, h), sx = Math.floor((w - min) / 2), sy = Math.floor((h - min) / 2);
+          try {
+            var av = document.createElement("canvas"); av.width = 256; av.height = 256;
+            av.getContext("2d").drawImage(img, sx, sy, min, min, 0, 0, 256, 256);
+            state.avatar = av.toDataURL("image/png");
+            var prev = $("avatarPreview"); prev.textContent = "";
+            var pimg = document.createElement("img"); pimg.src = state.avatar; pimg.alt = "avatar"; prev.appendChild(pimg);
+            var sm = document.createElement("canvas"); sm.width = 96; sm.height = 96;
+            var sctx = sm.getContext("2d"); sctx.drawImage(img, sx, sy, min, min, 0, 0, 96, 96);
+            var pixels = sctx.getImageData(0, 0, 96, 96).data;
+            state.analysis = C.analyzePixels(pixels, 96, 96);
+            var extracted = C.extractPalette(pixels, 5);
+            setRoles(C.deriveRoles(extracted));
+            state.avatarSrc = srcUrl || null;
+          } catch (err) {
+            try { state.avatar = e.target.result; } catch (e2) { /* ignore */ }
+          }
+          render();
+          resolve(true);
+        };
+        img.onerror = function () { showToast(T("errRead"), "error"); resolve(false); };
+        img.src = e.target.result;
       };
-      img.onerror = function () { showToast(T("errRead"), "error"); };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    });
   }
 
   function cropBackground() {
@@ -939,28 +956,32 @@
     } catch (err) { return false; }
   }
 
-  function loadBackground(file) {
-    if (!file) return;
-    if (!/^image\//.test(file.type)) { showToast(T("errType"), "error"); return; }
-    if (file.size > 8 * 1024 * 1024) { showToast(T("errBgSize"), "error"); return; }
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      var img = new Image();
-      img.onload = function () {
-        state.bgSource = img;
-        state.bgPos = 50;
-        $("bgPos").value = "50";
-        $("bgPosVal").textContent = "50%";
-        if (!cropBackground()) { showToast(T("errRead"), "error"); render(); return; }
-        state.template = "art";
-        $("bgDrop").classList.add("has-bg");
-        syncTemplateButtons();
-        render();
+  function loadBackground(file, srcUrl) {
+    return new Promise(function (resolve) {
+      if (!file) { resolve(false); return; }
+      if (!/^image\//.test(file.type)) { showToast(T("errType"), "error"); resolve(false); return; }
+      if (file.size > 8 * 1024 * 1024) { showToast(T("errBgSize"), "error"); resolve(false); return; }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          state.bgSource = img;
+          state.bgPos = 50;
+          $("bgPos").value = "50";
+          $("bgPosVal").textContent = "50%";
+          if (!cropBackground()) { showToast(T("errRead"), "error"); render(); resolve(false); return; }
+          state.template = "art";
+          state.bgSrcUrl = srcUrl || null;
+          $("bgDrop").classList.add("has-bg");
+          syncTemplateButtons();
+          render();
+          resolve(true);
+        };
+        img.onerror = function () { showToast(T("errRead"), "error"); resolve(false); };
+        img.src = e.target.result;
       };
-      img.onerror = function () { showToast(T("errRead"), "error"); };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    });
   }
 
   function downloadBlob(name, blob) {
@@ -1103,6 +1124,123 @@
     try { localStorage.setItem("apf_tab", name); } catch (e) { /* ignore */ }
   }
 
+  var DEMOS = {
+    workshop: {
+      avatar: "examples/img/avatar-amber.jpg", bg: "examples/img/banner-workshop.jpg",
+      template: "art", scrim: 55, bgPos: 50, vibe: "workshop", subject: "a paper origami owl with amber eyes",
+      fields: { name: "Olena K.", handle: "olena-builds", role: "Frontend developer · open-source gardener", about: "I build calm interfaces and small tools that help people grow things.", stack: "React, TypeScript, Python, PostgreSQL" }
+    },
+    neon: {
+      avatar: "examples/img/avatar-fox.jpg", bg: "examples/img/banner-neon.jpg",
+      template: "art", scrim: 52, bgPos: 50, vibe: "neon", subject: "a red fox in a raincoat",
+      fields: { name: "Artem S.", handle: "artem-codes", role: "Creative developer · WebGL & sound", about: "I turn ideas into interactive scenes and tiny experiments.", stack: "TypeScript, WebGL, Three.js, Rust" }
+    }
+  };
+
+  function fetchAsFile(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.blob();
+    }).then(function (b) {
+      var name = url.split("/").pop() || "example.jpg";
+      return new File([b], name, { type: b.type || "image/jpeg" });
+    });
+  }
+
+  function isSafeExample(path) {
+    return typeof path === "string" && /^examples\/img\/[A-Za-z0-9._-]+\.(jpg|jpeg|png)$/.test(path);
+  }
+
+  function applyDemo(key) {
+    var d = DEMOS[key];
+    if (!d) return;
+    fetchAsFile(d.avatar).then(function (f) { return loadFile(f, d.avatar); })
+      .then(function () { return fetchAsFile(d.bg); })
+      .then(function (f) { return loadBackground(f, d.bg); })
+      .then(function () {
+        Object.keys(d.fields).forEach(function (id) { if ($(id)) $(id).value = d.fields[id]; });
+        state.template = d.template;
+        state.bgScrim = d.scrim; $("bgScrim").value = String(d.scrim); $("scrimVal").textContent = d.scrim + "%";
+        state.bgPos = d.bgPos; $("bgPos").value = String(d.bgPos); $("bgPosVal").textContent = d.bgPos + "%";
+        cropBackground();
+        state.vibe = d.vibe; $("vibeSel").value = d.vibe;
+        $("promptSubject").value = d.subject;
+        syncTemplateButtons();
+        render();
+        showToast(T("demoLoaded"));
+      })
+      .catch(function () { showToast(T("errExample"), "error"); });
+  }
+
+  function shareConfig() {
+    var fields = {};
+    FIELDS.forEach(function (id) { fields[id] = $(id).value; });
+    return {
+      v: 1, fields: fields,
+      colors: { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value },
+      paletteColors: state.paletteColors,
+      template: state.template, vibe: state.vibe, platform: $("promptPlatform").value,
+      subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos,
+      outLang: $("outLang").value, bannerFile: $("bannerFile").value,
+      avatarSrc: isSafeExample(state.avatarSrc) ? state.avatarSrc : null,
+      bgSrcUrl: isSafeExample(state.bgSrcUrl) ? state.bgSrcUrl : null
+    };
+  }
+
+  function copyShareLink() {
+    var encoded = C.encodeShare(shareConfig());
+    var base = location.href.split("#")[0];
+    var url = base + "#cfg=" + encoded;
+    try { history.replaceState(null, "", "#cfg=" + encoded); } catch (e) { /* ignore */ }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { showToast(T("shareCopied")); }).catch(function () { showToast(T("shareError"), "error"); });
+    else showToast(T("shareError"), "error");
+  }
+
+  function applyShareColors(cfg) {
+    if (cfg && cfg.colors) {
+      ["bg", "primary", "accent", "text"].forEach(function (k) {
+        if (/^#[0-9a-fA-F]{6}$/.test(cfg.colors[k] || "")) {
+          var map = { bg: "cBg", primary: "cPr", accent: "cAc", text: "cTx" };
+          $(map[k]).value = cfg.colors[k];
+        }
+      });
+    }
+    var pc = cfg && Array.isArray(cfg.paletteColors) ? cfg.paletteColors.filter(function (c) { return /^#[0-9a-fA-F]{6}$/.test(c); }) : [];
+    state.roles = { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value, colors: pc };
+    state.paletteColors = pc;
+  }
+
+  function applyShareConfig(cfg) {
+    if (!cfg || typeof cfg !== "object") return false;
+    if (cfg.fields) FIELDS.forEach(function (id) { if (typeof cfg.fields[id] === "string") $(id).value = cfg.fields[id]; else if (typeof cfg.fields[id] === "number") $(id).value = String(cfg.fields[id]); });
+    applyShareColors(cfg);
+    var tpl = ["classic", "split", "minimal", "art"].indexOf(cfg.template) !== -1 ? cfg.template : "classic";
+    if (["workshop", "neon", "archive", "minimal", "cosmic"].indexOf(cfg.vibe) !== -1) { state.vibe = cfg.vibe; $("vibeSel").value = cfg.vibe; }
+    if (cfg.platform === "midjourney" || cfg.platform === "sdxl" || cfg.platform === "universal") { state.platform = cfg.platform; $("promptPlatform").value = cfg.platform; }
+    if (typeof cfg.subject === "string") $("promptSubject").value = cfg.subject;
+    if (typeof cfg.scrim === "number" && cfg.scrim >= 0 && cfg.scrim <= 85) { state.bgScrim = cfg.scrim; $("bgScrim").value = String(cfg.scrim); $("scrimVal").textContent = cfg.scrim + "%"; }
+    if (typeof cfg.bgPos === "number" && cfg.bgPos >= 0 && cfg.bgPos <= 100) { state.bgPos = cfg.bgPos; $("bgPos").value = String(cfg.bgPos); $("bgPosVal").textContent = cfg.bgPos + "%"; }
+    if (cfg.outLang === "en" || cfg.outLang === "uk") { state.outLang = cfg.outLang; state.outLangManual = true; $("outLang").value = cfg.outLang; }
+    if (cfg.bannerFile === "banner.svg" || cfg.bannerFile === "banner.png") $("bannerFile").value = cfg.bannerFile;
+    state.template = tpl;
+    syncTemplateButtons();
+    if (isSafeExample(cfg.avatarSrc)) {
+      var av = cfg.avatarSrc;
+      fetchAsFile(av).then(function (f) { return loadFile(f, av); }).then(function () {
+        applyShareColors(cfg); state.template = tpl; syncTemplateButtons(); render();
+      }).catch(function () {});
+    }
+    if (isSafeExample(cfg.bgSrcUrl)) {
+      var bg = cfg.bgSrcUrl;
+      fetchAsFile(bg).then(function (f) { return loadBackground(f, bg); }).then(function () {
+        state.template = tpl; state.bgPos = (typeof cfg.bgPos === "number" ? cfg.bgPos : 50);
+        $("bgPos").value = String(state.bgPos); $("bgPosVal").textContent = state.bgPos + "%";
+        cropBackground(); applyShareColors(cfg); syncTemplateButtons(); render();
+      }).catch(function () {});
+    }
+    return true;
+  }
+
   function bind() {
     $("avatarFile").addEventListener("change", function (e) { loadFile(e.target.files[0]); });
     var drop = $("drop");
@@ -1123,7 +1261,7 @@
           .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
           .then(function (b) {
             var name = url.split("/").pop() || "example.jpg";
-            loadFile(new File([b], name, { type: b.type || "image/jpeg" }));
+            loadFile(new File([b], name, { type: b.type || "image/jpeg" }), url);
           })
           .catch(function () { showToast(T("errExample"), "error"); });
       });
@@ -1166,7 +1304,7 @@
     $("reset").addEventListener("click", function () {
       try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       state.avatar = null; state.paletteColors = []; state.outLangManual = false;
-      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgSource = null; state.bgScrim = 55; state.bgPos = 50;
+      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgSource = null; state.bgSrcUrl = null; state.avatarSrc = null; state.bgScrim = 55; state.bgPos = 50;
       state.vibe = "auto"; state.platform = "universal"; state.template = "classic";
       FIELDS.forEach(function (id) { $(id).value = ""; });
       $("avatarPreview").textContent = ""; $("avatarFile").value = "";
@@ -1219,7 +1357,7 @@
       if (cropBackground()) render();
     });
     $("bgClear").addEventListener("click", function () {
-      state.bgHref = null; state.bgSource = null; state.bgPos = 50;
+      state.bgHref = null; state.bgSource = null; state.bgSrcUrl = null; state.bgPos = 50;
       $("bgPos").value = "50"; $("bgPosVal").textContent = "50%";
       $("bgFile").value = "";
       $("bgPreview").textContent = "";
@@ -1277,6 +1415,10 @@
         if (out && out.scrollIntoView) out.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+    document.querySelectorAll("[data-demo]").forEach(function (b) {
+      b.addEventListener("click", function () { applyDemo(b.getAttribute("data-demo")); });
+    });
+    $("copyShare").addEventListener("click", copyShareLink);
     $("themeToggle").addEventListener("click", function () {
       var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       applyTheme(next, true);
@@ -1308,6 +1450,12 @@
   applyTheme(savedTheme === "light" ? "light" : "dark", false);
   applyLanguage(state.lang);
   bind();
+  var sharedCfg = null;
+  try {
+    var hm = /^#cfg=(.+)$/.exec(location.hash || "");
+    if (hm) sharedCfg = C.decodeShare(hm[1]);
+  } catch (e) { sharedCfg = null; }
+  if (sharedCfg) applyShareConfig(sharedCfg);
   var savedTab = null;
   try { savedTab = localStorage.getItem("apf_tab"); } catch (e) { /* ignore */ }
   activateTab(savedTab || "readme", false);
