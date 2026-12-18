@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="Avatar Profile Forge">
 <meta name="twitter:description" content="Avatar → palette → banner → README → AI image prompt pack → profile kit .zip. Free, in-browser, no uploads.">
 <meta name="twitter:image" content="https://vo1ic.github.io/avatar-profile-forge/examples/img/example-workshop.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1117'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2358a6ff'/%3E%3Ccircle cx='44' cy='20' r='10' fill='%23f2cc60'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232e6b4f'/%3E%3Ccircle cx='26' cy='36' r='11' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='21' r='5.5' fill='%23ffffff' fill-opacity='.55'/%3E%3C/svg%3E">
 <script>
   (function () {
     try {
@@ -127,6 +127,10 @@
   .drop strong { display: block; font-size: .84rem; color: var(--text); font-weight: 550; }
   .drop small { color: var(--muted); font-size: .72rem; }
   .drop input { display: none; }
+  .crop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; padding: 8px 10px 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+  .crop-grid[hidden] { display: none; }
+  .crop-grid label { margin: 0 0 2px; font-size: .69rem; }
+  .crop-grid input { width: 100%; margin: 0; display: block; }
   .example-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .75rem; color: var(--muted); }
   .linkbtn { border: 0; background: transparent; padding: 0; color: var(--accent); font-size: .75rem; font-weight: 550; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .linkbtn:hover { color: var(--accent-hover); }
@@ -309,6 +313,11 @@
             <button class="linkbtn" type="button" data-example="examples/img/avatar-amber.jpg" data-i18n="exAmber">Amber portrait</button>
             <span aria-hidden="true">·</span>
             <button class="linkbtn" type="button" data-example="examples/img/avatar-fox.jpg" data-i18n="exFox">Neon fox</button>
+          </div>
+          <div class="crop-grid" id="avatarCrop" hidden>
+            <div><label for="avX" data-i18n="lbAvX">Horizontal</label><input id="avX" class="range" type="range" min="0" max="100" value="50" step="1"></div>
+            <div><label for="avY" data-i18n="lbAvY">Vertical</label><input id="avY" class="range" type="range" min="0" max="100" value="50" step="1"></div>
+            <div><label for="avZoom" data-i18n="lbAvZoom">Zoom</label><input id="avZoom" class="range" type="range" min="100" max="220" value="100" step="5"></div>
           </div>
 
           <label for="name" data-i18n="lbName">Name</label>
@@ -528,7 +537,7 @@
   </div>
 
   <p class="foot" data-i18n-html="foot">Avatar Profile Forge — free, open source (MIT). Built by Пень (<code>pen_les</code>) · for a full avatar-led profile design visit <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a>.</p>
-  <p class="ver">v0.11.0</p>
+  <p class="ver">v0.12.0</p>
 </main>
 
 <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
@@ -619,6 +628,8 @@
       step1Title: "Avatar & profile", step1Sub: "Who the profile is for",
       step2Title: "Look & artwork", step2Sub: "Style, palette, AI background",
       stagePreview: "Banner preview", showPrompt: "Show prompt", tryExampleShort: "Or try an example avatar:",
+      lbAvX: "Horizontal", lbAvY: "Vertical", lbAvZoom: "Zoom",
+
       dropSub: "PNG, JPG, WebP, SVG · up to 2 MB · stays on your device",
       demoLabel: "Try a demo:",
 
@@ -706,6 +717,8 @@
       step1Title: "Аватар і профіль", step1Sub: "Для кого профіль",
       step2Title: "Вигляд і арт", step2Sub: "Стиль, палітра, AI-фон",
       stagePreview: "Прев'ю банера", showPrompt: "Показати промпт", tryExampleShort: "Або спробуй приклад аватара:",
+      lbAvX: "Горизонтально", lbAvY: "Вертикально", lbAvZoom: "Масштаб",
+
       dropSub: "PNG, JPG, WebP, SVG · до 2 МБ · лишається на твоєму пристрої",
       demoLabel: "Спробувати демо:",
 
@@ -724,7 +737,7 @@
   };
   var FIELDS = ["name", "handle", "role", "about", "currently", "stack", "website", "contact"];
   var KEY = "apf_state_v2";
-  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, avatarSrc: null, bgSrcUrl: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "", pngScale: 2 };
+  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, avatarImg: null, avatarSrc: null, bgSrcUrl: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "", pngScale: 2 };
 
   function T(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
 
@@ -946,7 +959,8 @@
         outLangManual: state.outLangManual, bannerFile: $("bannerFile").value,
         colors: { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value },
         paletteColors: state.paletteColors, fields: fields, hasCustom: true,
-        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos, pngScale: state.pngScale
+        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos, pngScale: state.pngScale,
+        crop: avatarCropParams()
       }));
     } catch (e) { /* storage may be disabled */ }
   }
@@ -964,6 +978,11 @@
       if (typeof saved.scrim === "number" && saved.scrim >= 0 && saved.scrim <= 85) state.bgScrim = saved.scrim;
       if (typeof saved.bgPos === "number" && saved.bgPos >= 0 && saved.bgPos <= 100) state.bgPos = saved.bgPos;
       if (saved.pngScale === 1 || saved.pngScale === 2 || saved.pngScale === 3) state.pngScale = saved.pngScale;
+      if (saved.crop && typeof saved.crop === "object") {
+        if (typeof saved.crop.x === "number" && saved.crop.x >= 0 && saved.crop.x <= 100) $("avX").value = String(saved.crop.x);
+        if (typeof saved.crop.y === "number" && saved.crop.y >= 0 && saved.crop.y <= 100) $("avY").value = String(saved.crop.y);
+        if (typeof saved.crop.zoom === "number" && saved.crop.zoom >= 100 && saved.crop.zoom <= 220) $("avZoom").value = String(Math.round(saved.crop.zoom));
+      }
       state.outLangManual = !!saved.outLangManual;
       if (saved.outLang === "uk" || saved.outLang === "en") state.outLang = saved.outLang;
       if (saved.bannerFile === "banner.svg") { state.bannerFile = "banner.svg"; $("bannerFile").value = "banner.svg"; }
@@ -983,6 +1002,33 @@
     return false;
   }
 
+  function avatarCropParams() {
+    var x = parseFloat($("avX").value), y = parseFloat($("avY").value), z = parseFloat($("avZoom").value);
+    if (!isFinite(x)) x = 50; if (!isFinite(y)) y = 50; if (!isFinite(z)) z = 100;
+    return { x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)), zoom: Math.max(100, Math.min(220, z)) / 100 };
+  }
+
+  function avatarCropRect(w, h) {
+    var p = avatarCropParams();
+    var min = Math.min(w, h), crop = min / p.zoom;
+    return { sx: (w - crop) * (p.x / 100), sy: (h - crop) * (p.y / 100), size: crop };
+  }
+
+  function applyAvatarCrop() {
+    var img = state.avatarImg;
+    if (!img) return false;
+    var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+    var r = avatarCropRect(w, h);
+    try {
+      var av = document.createElement("canvas"); av.width = 256; av.height = 256;
+      av.getContext("2d").drawImage(img, r.sx, r.sy, r.size, r.size, 0, 0, 256, 256);
+      state.avatar = av.toDataURL("image/png");
+      var prev = $("avatarPreview"); prev.textContent = "";
+      var pimg = document.createElement("img"); pimg.src = state.avatar; pimg.alt = "avatar"; prev.appendChild(pimg);
+      return true;
+    } catch (e) { return false; }
+  }
+
   function loadFile(file, srcUrl) {
     return new Promise(function (resolve) {
       if (!file) { resolve(false); return; }
@@ -992,24 +1038,25 @@
       reader.onload = function (e) {
         var img = new Image();
         img.onload = function () {
-          var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
-          var min = Math.min(w, h), sx = Math.floor((w - min) / 2), sy = Math.floor((h - min) / 2);
-          try {
-            var av = document.createElement("canvas"); av.width = 256; av.height = 256;
-            av.getContext("2d").drawImage(img, sx, sy, min, min, 0, 0, 256, 256);
-            state.avatar = av.toDataURL("image/png");
-            var prev = $("avatarPreview"); prev.textContent = "";
-            var pimg = document.createElement("img"); pimg.src = state.avatar; pimg.alt = "avatar"; prev.appendChild(pimg);
-            var sm = document.createElement("canvas"); sm.width = 96; sm.height = 96;
-            var sctx = sm.getContext("2d"); sctx.drawImage(img, sx, sy, min, min, 0, 0, 96, 96);
-            var pixels = sctx.getImageData(0, 0, 96, 96).data;
-            state.analysis = C.analyzePixels(pixels, 96, 96);
-            var extracted = C.extractPalette(pixels, 5);
-            setRoles(C.deriveRoles(extracted));
-            state.avatarSrc = srcUrl || null;
-          } catch (err) {
+          state.avatarImg = img;
+          state.avatarSrc = srcUrl || null;
+          var ok = applyAvatarCrop();
+          if (ok) {
+            try {
+              var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+              var r = avatarCropRect(w, h);
+              var sm = document.createElement("canvas"); sm.width = 96; sm.height = 96;
+              var sctx = sm.getContext("2d");
+              sctx.drawImage(img, r.sx, r.sy, r.size, r.size, 0, 0, 96, 96);
+              var pixels = sctx.getImageData(0, 0, 96, 96).data;
+              state.analysis = C.analyzePixels(pixels, 96, 96);
+              var extracted = C.extractPalette(pixels, 5);
+              setRoles(C.deriveRoles(extracted));
+            } catch (err) { /* palette extraction is best-effort */ }
+          } else {
             try { state.avatar = e.target.result; } catch (e2) { /* ignore */ }
           }
+          $("avatarCrop").hidden = false;
           render();
           resolve(true);
         };
@@ -1238,6 +1285,7 @@
   function applyDemo(key) {
     var d = DEMOS[key];
     if (!d) return;
+    $("avX").value = "50"; $("avY").value = "50"; $("avZoom").value = "100";
     fetchAsFile(d.avatar).then(function (f) { return loadFile(f, d.avatar); })
       .then(function () { return fetchAsFile(d.bg); })
       .then(function (f) { return loadBackground(f, d.bg); })
@@ -1267,7 +1315,8 @@
       subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos,
       outLang: $("outLang").value, bannerFile: $("bannerFile").value,
       avatarSrc: isSafeExample(state.avatarSrc) ? state.avatarSrc : null,
-      bgSrcUrl: isSafeExample(state.bgSrcUrl) ? state.bgSrcUrl : null
+      bgSrcUrl: isSafeExample(state.bgSrcUrl) ? state.bgSrcUrl : null,
+      crop: avatarCropParams()
     };
   }
 
@@ -1307,6 +1356,11 @@
     if (cfg.outLang === "en" || cfg.outLang === "uk") { state.outLang = cfg.outLang; state.outLangManual = true; $("outLang").value = cfg.outLang; }
     if (cfg.bannerFile === "banner.svg" || cfg.bannerFile === "banner.png") $("bannerFile").value = cfg.bannerFile;
     state.template = tpl;
+    if (cfg.crop && typeof cfg.crop === "object") {
+      if (typeof cfg.crop.x === "number" && cfg.crop.x >= 0 && cfg.crop.x <= 100) $("avX").value = String(cfg.crop.x);
+      if (typeof cfg.crop.y === "number" && cfg.crop.y >= 0 && cfg.crop.y <= 100) $("avY").value = String(cfg.crop.y);
+      if (typeof cfg.crop.zoom === "number" && cfg.crop.zoom >= 100 && cfg.crop.zoom <= 220) $("avZoom").value = String(cfg.crop.zoom);
+    }
     syncTemplateButtons();
     if (isSafeExample(cfg.avatarSrc)) {
       var av = cfg.avatarSrc;
@@ -1327,6 +1381,11 @@
 
   function bind() {
     $("avatarFile").addEventListener("change", function (e) { loadFile(e.target.files[0]); });
+    ["avX", "avY", "avZoom"].forEach(function (id) {
+      $(id).addEventListener("input", function () {
+        if (applyAvatarCrop()) render();
+      });
+    });
     var drop = $("drop");
     ["dragenter", "dragover"].forEach(function (ev) {
       drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
@@ -1388,7 +1447,8 @@
     $("reset").addEventListener("click", function () {
       try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       state.avatar = null; state.paletteColors = []; state.outLangManual = false;
-      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgSource = null; state.bgSrcUrl = null; state.avatarSrc = null; state.bgScrim = 55; state.bgPos = 50;
+      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgSource = null; state.bgSrcUrl = null; state.avatarImg = null; state.avatarSrc = null; state.bgScrim = 55; state.bgPos = 50;
+      $("avX").value = "50"; $("avY").value = "50"; $("avZoom").value = "100"; $("avatarCrop").hidden = true;
       state.vibe = "auto"; state.platform = "universal"; state.template = "classic";
       FIELDS.forEach(function (id) { $(id).value = ""; });
       $("avatarPreview").textContent = ""; $("avatarFile").value = "";

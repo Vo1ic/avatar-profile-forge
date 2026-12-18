@@ -19,7 +19,7 @@ Free, open source, zero dependencies, runs entirely in your browser: no uploads,
 3. **Preview & export**: live 1280×320 banner (SVG + PNG at 1×/2×/3×), ready `README.md` (EN/UA), tabbed **AI prompts** studio, and **Kit & export** — one ZIP with everything needed to publish.
 4. **Optional AI-art round trip**: copy a prompt into Midjourney / Flux / SDXL / DALL·E, upload the generated artwork back as **AI background** (or use the built-in full demos), export again.
 
-## What's new in 0.11.0 — Calm studio redesign
+## What's new in 0.12.0 — Calm studio + avatar framing
 
 - **Quiet editorial aesthetic**: warm-paper light theme + ink dark theme using one moss-green accent; no neon gradients, glows or pill overload. System-preferred theme on first visit, persisted toggle, early script prevents flash.
 - **Tool-first layout**: no marketing hero. Compact header, one-line subtitle, two thumbnail **Try a demo** cards, then the studio above the fold.
@@ -27,6 +27,7 @@ Free, open source, zero dependencies, runs entirely in your browser: no uploads,
 - **Less reading, faster flow**: banner preview sits first in the result stage with primary actions right under it (Kit → PNG → SVG → share). AI prompts are compact cards with "Show prompt" disclosures and copy always visible; README / AI prompts / Kit tabs kept.
 - **Cleaner controls**: contrast shown as quiet status dots, secondary actions as inline links, solid calm buttons, plain tags, larger touch targets, accessible focus rings.
 - **Consistent gallery**: `examples.html` rebuilt with the same tokens, header, brand mark and shared theme.
+- **Avatar framing**: horizontal / vertical / zoom sliders re-crop the avatar live (and for palette extraction) once an image is loaded; saved and shareable via the `#cfg` link.
 
 Everything from 0.6–0.10 remains: 4 banner styles, live theme, tabs with keyboard/ARIA support, one-click full demos, share links, PNG 1×/2×/3×, kit ZIP with checksums, 24 Node tests, mobile order Avatar → Preview → Style, zero network requests from the app.
 

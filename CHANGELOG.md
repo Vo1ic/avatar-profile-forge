@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.12.0 — 2026-12-18
+
+Avatar framing controls + finishing touches after the calm redesign.
+
+### Added
+- **Avatar framing**: three sliders (Horizontal, Vertical, Zoom 100–220%) appear once an avatar is loaded; the 256×256 crop, preview, palette extraction and embedded banner avatar all update live from the chosen focus. Persisted in `localStorage`, included in share links (`crop`), and reset with "Reset everything"; demo presets restore centered framing.
+- New moss-mark favicon matching the Paper/Studio identity.
+
+### Verified
+- 24/24 tests (UX contract now also checks framing controls); headless Chromium E2E: demo loads and opens framing controls, moving X/Y/Zoom changes the avatar crop, reset hides controls and restores defaults, 0 JS errors, no horizontal overflow.
+
 ## v0.11.0 — 2026-12-18
 
 **Calm studio redesign — major visual and usability reset.**

@@ -331,7 +331,7 @@ test("usability contract: key UX controls exist, no blocking alerts, gallery sha
   const path = require("node:path");
   const root = path.join(__dirname, "..");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  for (const id of ["themeToggle", "tabbtn-readme", "tabbtn-prompts", "tabbtn-kit", "dlKit", "dlKit2", "copyShare", "pngScale", "moreDetails", "promptCard", "skip-link"]) {
+  for (const id of ["themeToggle", "tabbtn-readme", "tabbtn-prompts", "tabbtn-kit", "dlKit", "dlKit2", "copyShare", "pngScale", "moreDetails", "promptCard", "skip-link", "avatarCrop", "avX", "avY", "avZoom"]) {
     assert.ok(html.includes(id), "missing UX control: " + id);
   }
   assert.ok(html.includes('data-demo="workshop"') && html.includes('data-demo="neon"'));
