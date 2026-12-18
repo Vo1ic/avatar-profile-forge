@@ -292,10 +292,13 @@
    * @param {"classic"|"split"|"minimal"} template
    * @param {string|null} avatarHref data URL (PNG) or null for initials placeholder
    */
-  function buildSvg(rawData, roles, template, avatarHref) {
+  function buildSvg(rawData, roles, template, avatarHref, opts) {
     var data = normalizeData(rawData);
     roles = roles || deriveRoles([]);
-    template = template === "split" || template === "minimal" ? template : "classic";
+    opts = opts || {};
+    var bgHref = typeof opts.bgHref === "string" && opts.bgHref ? opts.bgHref : null;
+    var scrim = typeof opts.scrim === "number" ? clamp(opts.scrim, 0, 0.9) : 0.55;
+    template = template === "split" || template === "minimal" || template === "art" ? template : "classic";
     var name = truncate(data.name || "Your Name", 22);
     var handle = truncate(data.handle ? "@" + data.handle : "@username", 26);
     var role = truncate(data.role || "Developer", 44);
@@ -329,6 +332,32 @@
         '<text x="482" y="196" font-family="' + FONT_SANS + '" font-size="22" fill="' + roles.text + '" fill-opacity="0.92">' + escXml(role) + '</text>',
         stack ? '<text x="482" y="236" font-family="' + FONT_MONO + '" font-size="15" fill="' + roles.text + '" fill-opacity="0.62">' + escXml(stack) + '</text>' : '',
         barsS,
+        '</svg>'
+      ].join("");
+    }
+
+    if (template === "art" && bgHref) {
+      var artDefs = defs + '<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="' + roles.bg + '" stop-opacity="0.92"/>' +
+        '<stop offset="0.55" stop-color="' + roles.bg + '" stop-opacity="0.35"/>' +
+        '<stop offset="1" stop-color="' + roles.bg + '" stop-opacity="0"/></linearGradient>';
+      var artDots = roles.colors.slice(0, 5).map(function (c, i) {
+        return '<circle cx="' + (1150 + i * 24) + '" cy="286" r="7" fill="' + c + '" stroke="' + roles.text + '" stroke-opacity="0.35" stroke-width="1"/>';
+      }).join("");
+      return [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="' + escXml(name + " — " + role) + '">',
+        '<defs>', artDefs, '</defs>',
+        '<rect width="1280" height="320" fill="' + roles.bg + '"/>',
+        '<image href="' + escXml(bgHref) + '" x="0" y="0" width="1280" height="320" preserveAspectRatio="xMidYMid slice"/>',
+        '<rect width="1280" height="320" fill="' + roles.bg + '" opacity="' + scrim + '"/>',
+        '<rect width="1280" height="320" fill="url(#fade)"/>',
+        '<rect x="0" y="0" width="10" height="320" fill="' + roles.accent + '"/>',
+        av.body,
+        '<text x="300" y="122" font-family="' + FONT_SANS + '" font-size="54" font-weight="800" fill="' + roles.text + '" letter-spacing="-1">' + escXml(name) + '</text>',
+        '<text x="300" y="160" font-family="' + FONT_MONO + '" font-size="20" fill="' + roles.accent + '">' + escXml(handle) + '</text>',
+        '<text x="300" y="204" font-family="' + FONT_SANS + '" font-size="24" fill="' + roles.text + '" fill-opacity="0.94">' + escXml(role) + '</text>',
+        stack ? '<text x="300" y="246" font-family="' + FONT_MONO + '" font-size="16" fill="' + roles.text + '" fill-opacity="0.78">' + escXml(stack) + '</text>' : '',
+        artDots,
         '</svg>'
       ].join("");
     }
@@ -487,6 +516,201 @@
     return lines.join("\n");
   }
 
+  // ---------- pixel analysis (deterministic, no ML) ----------
+  function analyzePixels(data, width, height) {
+    var neutral = {
+      brightness: 0.5, saturation: 0.3, warmth: 0, contrast: 0.3, detail: 0.12,
+      labels: { temperature: "balanced", saturation: "balanced", brightness: "mid", detail: "moderate" }
+    };
+    if (!data || !data.length) return neutral;
+    var total = Math.floor(data.length / 4);
+    var w = width || Math.floor(Math.sqrt(total)) || 1;
+    var h = height || Math.max(1, Math.floor(total / w));
+    if (w * h > total) { h = Math.max(1, Math.floor(total / w)); }
+    var step = Math.max(1, Math.floor(total / 6000));
+    var sumL = 0, sumS = 0, sumWarm = 0, sumL2 = 0, cnt = 0;
+    for (var i = 0; i < Math.min(total, w * h); i += step) {
+      var o = i * 4;
+      if (data[o + 3] < 128) continue;
+      var r = data[o] / 255, g = data[o + 1] / 255, b = data[o + 2] / 255;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      var l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      var s = mx === 0 ? 0 : d / mx;
+      sumL += l; sumS += s; sumWarm += (r - b); sumL2 += l * l; cnt++;
+    }
+    if (!cnt) return neutral;
+    var meanL = sumL / cnt;
+    var variance = Math.max(0, sumL2 / cnt - meanL * meanL);
+    var gray = new Float32Array(w * h);
+    for (var p = 0; p < w * h; p++) {
+      var oo = p * 4;
+      if (data[oo + 3] < 128) { gray[p] = NaN; continue; }
+      gray[p] = (0.2126 * data[oo] + 0.7152 * data[oo + 1] + 0.0722 * data[oo + 2]) / 255;
+    }
+    var edgeSum = 0, edgeCnt = 0;
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var p0 = y * w + x;
+        var a = gray[p0 - w - 1], b0 = gray[p0 - w], c = gray[p0 - w + 1];
+        var dd = gray[p0 - 1], ff = gray[p0 + 1];
+        var g0 = gray[p0 + w - 1], h0 = gray[p0 + w], i0 = gray[p0 + w + 1];
+        if ([a, b0, c, dd, ff, g0, h0, i0].some(function (v) { return v !== v; })) continue;
+        var gx = (c + 2 * ff + i0) - (a + 2 * dd + g0);
+        var gy = (g0 + 2 * h0 + i0) - (a + 2 * b0 + c);
+        edgeSum += Math.sqrt(gx * gx + gy * gy);
+        edgeCnt++;
+      }
+    }
+    var brightness = meanL;
+    var saturation = sumS / cnt;
+    var warmth = Math.max(-1, Math.min(1, (sumWarm / cnt) * 2.2));
+    var contrast = Math.min(1, Math.sqrt(variance) * 2.6);
+    var detail = edgeCnt ? Math.min(1, edgeSum / edgeCnt / 1.6) : 0.1;
+    var labels = {
+      temperature: warmth > 0.08 ? "warm" : warmth < -0.08 ? "cool" : "balanced",
+      saturation: saturation >= 0.45 ? "vivid" : saturation <= 0.2 ? "muted" : "balanced",
+      brightness: brightness <= 0.34 ? "dark" : brightness >= 0.67 ? "bright" : "mid",
+      detail: detail >= 0.22 ? "intricate" : detail <= 0.08 ? "clean" : "moderate"
+    };
+    return {
+      brightness: Math.round(brightness * 1000) / 1000,
+      saturation: Math.round(saturation * 1000) / 1000,
+      warmth: Math.round(warmth * 1000) / 1000,
+      contrast: Math.round(contrast * 1000) / 1000,
+      detail: Math.round(detail * 1000) / 1000,
+      labels: labels
+    };
+  }
+
+  var VIBES = {
+    workshop: {
+      style: "cozy herbarium workshop illustration, hand-inked maps and wooden shelves, warm amber oil lamps, storybook gouache, soft paper grain",
+      lighting: "warm amber rim light, soft window glow, gentle pools of light",
+      textures: "brushed wood, moss, parchment grain, hand-drawn linework",
+      avoid: "cold neon, chrome, harsh fluorescent light, photorealistic 3D render, cluttered text"
+    },
+    neon: {
+      style: "neon-lit basement studio, chrome and glass surfaces, magenta and cyan rim light, retro-futurist editorial illustration, crisp highlights, subtle bloom",
+      lighting: "dramatic dual magenta/cyan rim light, deep shadows, glowing accent edges",
+      textures: "polished chrome, glass reflections, fine scanline shimmer, clean vector shapes",
+      avoid: "flat pastel, rustic wood, dull lighting, muddy colors, cluttered text"
+    },
+    archive: {
+      style: "dust-covered analog archive, green phosphor CRT glow, indexed paper cards, 1970s technical manual illustration, scanned and slightly aged",
+      lighting: "dim phosphor-green monitor glow, single desk lamp, long soft shadows",
+      textures: "yellowed paper, film grain, microfiche stripes, ink stamps, halftone dots",
+      avoid: "vibrant neon, glossy 3D, clean corporate white, cluttered text"
+    },
+    minimal: {
+      style: "minimal editorial paper-cut illustration, bold geometric shapes, flat vector composition, generous negative space, Swiss grid discipline",
+      lighting: "even soft studio light, crisp flat color planes, subtle paper shadow",
+      textures: "matte paper, clean edges, fine grain, precise geometric cutouts",
+      avoid: "busy detail, heavy texture, photorealistic, glow effects, cluttered text"
+    },
+    cosmic: {
+      style: "ink-wash cosmos illustration, deep indigo nebula, gold leaf constellations, ethereal flowing forms, luminous celestial accents",
+      lighting: "soft bioluminescent glow, starlight rims, velvet darkness",
+      textures: "sumi ink bleed, gold foil flecks, watercolor grain, layered translucent washes",
+      avoid: "flat vector, corporate stock photo, harsh daylight, cluttered text"
+    }
+  };
+
+  function recommendVibe(analysis) {
+    var l = (analysis && analysis.labels) || {};
+    if (l.temperature === "warm" && l.saturation !== "vivid") return "workshop";
+    if (l.saturation === "vivid" && (l.temperature === "cool" || l.brightness === "dark")) return "neon";
+    if (l.saturation === "muted" && l.brightness === "dark") return "archive";
+    if (l.brightness === "bright" && l.detail === "clean") return "minimal";
+    if (l.temperature === "warm" && l.saturation === "vivid") return "cosmic";
+    return l.saturation === "muted" ? "archive" : "neon";
+  }
+
+  function sanitizeSubject(s) {
+    return String(s == null ? "" : s).replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+  }
+
+  function joinColors(roles, n) {
+    var cols = (roles.colors && roles.colors.length ? roles.colors : [roles.bg, roles.primary, roles.accent, roles.text]);
+    return cols.slice(0, n || 5).join(", ");
+  }
+
+  /**
+   * Build an "AI image prompt pack" tailored to profile slots, palette and measured avatar vibe.
+   * Deterministic, English prompt text (image models handle English best).
+   */
+  function buildPromptPack(rawData, roles, analysis, opts) {
+    opts = opts || {};
+    roles = roles || deriveRoles([]);
+    analysis = analysis || analyzePixels([], 0, 0);
+    var data = normalizeData(rawData);
+    var vibeKey = VIBES[opts.vibe] ? opts.vibe : (VIBES[recommendVibe(analysis)] ? recommendVibe(analysis) : "workshop");
+    var vibe = VIBES[vibeKey];
+    var platform = opts.platform === "midjourney" || opts.platform === "sdxl" ? opts.platform : "universal";
+    var subject = sanitizeSubject(opts.subject);
+    var who = subject || "an original character based on my avatar's silhouette and color blocking";
+    var pal = joinColors(roles, 5);
+    var negBase = "text, letters, typography, watermark, logo, signature, blurry, low resolution, jpeg artifacts, extra limbs, deformed hands";
+    var style = vibe.style;
+    var light = vibe.lighting;
+    var tex = vibe.textures;
+    var avoid = vibe.avoid;
+
+    function format(spec) {
+      var positive = spec.positive;
+      var negative = spec.negative;
+      if (platform === "midjourney") {
+        return positive + " --ar " + spec.aspect + " --style raw --stylize 150 --no " + negative;
+      }
+      if (platform === "sdxl") {
+        return positive + "\n\nNegative prompt: " + negative + "\nResolution: " + spec.width + "×" + spec.height + " (" + spec.aspect + ")";
+      }
+      return positive + "\n\nAvoid: " + negative;
+    }
+
+    var specs = [
+      {
+        id: "banner", titleKey: "promptBanner", tipKey: "tipBanner", aspect: "4:1", width: 1280, height: 320,
+        positive: who + ", wide panoramic GitHub profile header artwork, " + style + ". Main motif on the left third, clean darker negative space on the right for overlaid name text. Strict color palette: " + pal + ". " + light + ". " + tex + ". Crisp edges, high detail, no text, no letters, no watermark.",
+        negative: negBase + ", " + avoid + ", text overlay, busy right side"
+      },
+      {
+        id: "avatar", titleKey: "promptAvatar", tipKey: "tipAvatar", aspect: "1:1", width: 1024, height: 1024,
+        positive: "Square profile avatar art of " + who + ", centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. " + style + ". Strict color palette: " + pal + ". " + light + ". " + tex + ". Restyle of the uploaded avatar as a style reference (low denoise 0.35–0.5), keep pose and likeness recognizable. No text, no watermark.",
+        negative: negBase + ", " + avoid + ", busy background, cropped head, text"
+      },
+      {
+        id: "background", titleKey: "promptBackground", tipKey: "tipBackground", aspect: "1:1", width: 1024, height: 1024,
+        positive: "Seamless abstract background texture, no characters, no text, calm low-contrast field with subtle repeating motifs. " + style + ". Strict limited color palette: " + pal + ". " + light + ". " + tex + ". Even composition that tiles cleanly and leaves room for overlaid text.",
+        negative: negBase + ", " + avoid + ", character, face, portrait, text, hard diagonal seams"
+      },
+      {
+        id: "social", titleKey: "promptSocial", tipKey: "tipSocial", aspect: "16:9", width: 1600, height: 900,
+        positive: "Social preview card artwork of " + who + ", " + style + ". Subject placed on the left, uncluttered darker negative space on the right for a title. Strict color palette: " + pal + ". " + light + ". " + tex + ". Wide cinematic framing, crisp detail, no text, no watermark.",
+        negative: negBase + ", " + avoid + ", text overlay, cluttered right side"
+      }
+    ];
+
+    return {
+      vibe: vibeKey,
+      recommendedVibe: recommendVibe(analysis),
+      platform: platform,
+      subject: subject,
+      analysis: analysis,
+      prompts: specs.map(function (spec) {
+        return {
+          id: spec.id,
+          titleKey: spec.titleKey,
+          tipKey: spec.tipKey,
+          aspect: spec.aspect,
+          width: spec.width,
+          height: spec.height,
+          negative: spec.negative,
+          text: format(spec)
+        };
+      })
+    };
+  }
+
   var api = {
     hexToRgb: hexToRgb,
     rgbToHex: rgbToHex,
@@ -512,6 +736,10 @@
     buildSvg: buildSvg,
     buildReadme: buildReadme,
     badgeColor: badgeColor,
+    analyzePixels: analyzePixels,
+    VIBES: VIBES,
+    recommendVibe: recommendVibe,
+    buildPromptPack: buildPromptPack,
     PRESETS: {
       indigo: deriveRoles(["#0d1117", "#161b22", "#58a6ff", "#f2cc60", "#e6edf3"]),
       moss: deriveRoles(["#1C2A1A", "#2e3f25", "#4F7A3A", "#D9A441", "#E8DCC0"])

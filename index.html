@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avatar Profile Forge — avatar → palette → banner → README</title>
-<meta name="description" content="Free browser tool: drop your avatar, get a matching 5-color palette, a 1280×320 SVG/PNG GitHub banner and a ready Profile README. No uploads, no tracking.">
+<meta name="description" content="Free browser tool: drop your avatar, get a 5-color palette, a GitHub banner (SVG/PNG), a ready Profile README, and an AI image prompt pack for Midjourney, Flux or SDXL — then drop the AI art back as your banner background. No uploads, no tracking.">
 <meta property="og:title" content="Avatar Profile Forge">
-<meta property="og:description" content="Turn your avatar into a matching GitHub profile: palette, banner, README. Free, single-file, runs in your browser.">
+<meta property="og:description" content="Avatar → palette → banner → README → AI image prompt pack → AI-art banner. Free, single-file, runs in your browser.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1117'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2358a6ff'/%3E%3Ccircle cx='44' cy='20' r='10' fill='%23f2cc60'/%3E%3C/svg%3E">
 <style>
@@ -91,6 +91,24 @@
   .inline-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
   .inline-controls > div { flex: 1 1 140px; }
   .inline-controls label { margin-top: 0; }
+
+  .bgdrop { padding: 10px; }
+  .bgdrop img { width: 100%; max-width: 260px; height: 56px; object-fit: cover; border-radius: 8px; margin: 0 auto 6px; display: none; border: 1px solid var(--line); }
+  .bgdrop.has-bg img { display: block; }
+  .range { width: 100%; accent-color: var(--primary); }
+  .prompt-card { margin-top: 20px; }
+  .prompt-controls > div { flex: 1 1 200px; }
+  .vibe-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
+  .chip { font-family: var(--mono); font-size: .72rem; color: var(--muted); border: 1px solid var(--line); background: #0a0f15; border-radius: 999px; padding: 4px 10px; }
+  .chip b { color: var(--text); font-weight: 600; }
+  .prompt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 14px; margin-top: 14px; }
+  .prompt-item { background: #0a0f15; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .prompt-head h3 { margin: 0; font-size: .95rem; }
+  .prompt-item pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: .75rem; line-height: 1.5; color: #d6dee8; max-height: 220px; overflow: auto; background: #0e141c; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .prompt-item .tip { color: var(--muted); font-size: .78rem; margin: 0; }
+  .prompt-item .btn { align-self: flex-start; }
+  @media (max-width: 640px) { .colors { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
@@ -163,6 +181,7 @@
         <button type="button" data-template="classic" class="active" data-i18n="tplClassic">Classic</button>
         <button type="button" data-template="split" data-i18n="tplSplit">Split</button>
         <button type="button" data-template="minimal" data-i18n="tplMinimal">Minimal</button>
+        <button type="button" data-template="art" data-i18n="tplArt">AI Art</button>
       </div>
 
       <h2 class="mt" data-i18n="secPalette">Palette</h2>
@@ -177,6 +196,18 @@
         <button class="btn small" id="resetPalette" type="button" data-i18n="btnResetPalette">Re-extract from avatar</button>
         <button class="btn small" id="presetIndigo" type="button" data-i18n="presetIndigo">Preset: Indigo</button>
         <button class="btn small" id="presetMoss" type="button" data-i18n="presetMoss">Preset: Moss</button>
+      </div>
+      <h2 class="mt" data-i18n="bgTitle">AI background (optional)</h2>
+      <label class="drop bgdrop" id="bgDrop" for="bgFile">
+        <div id="bgPreview"></div>
+        <strong data-i18n="bgDrop">Upload AI-generated art</strong>
+        <small id="bgStatus" data-i18n="bgSub">Used as full-bleed banner background</small>
+        <input id="bgFile" type="file" accept="image/*">
+      </label>
+      <label for="bgScrim" style="display:flex;justify-content:space-between"><span data-i18n="lbScrim">Dark scrim</span><span id="scrimVal">55%</span></label>
+      <input id="bgScrim" class="range" type="range" min="0" max="85" value="55" step="5">
+      <div class="actions">
+        <button class="btn small" id="bgClear" type="button" data-i18n="btnClearBg">Remove background</button>
       </div>
       <div class="actions">
         <button class="btn" id="reset" type="button" data-i18n="btnResetAll">Reset everything</button>
@@ -224,6 +255,42 @@
     </section>
   </div>
 
+  <section class="card prompt-card">
+    <h2><span data-i18n="secPrompts">4 · AI image prompt pack</span> <span class="tag" id="promptVibeTag"></span></h2>
+    <p class="hint" data-i18n-html="promptLead">Workflow: describe your subject (one line) → pick a vibe → copy the prompts into Midjourney, Flux, SDXL or DALL·E → upload the generated art above as <b>AI background</b> and export the finished banner + README. Four prompt slots are tuned to the exact assets this page builds.</p>
+    <div class="inline-controls prompt-controls" style="margin-top:12px">
+      <div>
+        <label for="vibeSel" data-i18n="lbVibe">Style vibe</label>
+        <select id="vibeSel">
+          <option value="auto" data-i18n="vibeAuto">Auto (recommended)</option>
+          <option value="workshop" data-i18n="vibeWorkshop">Moss Workshop</option>
+          <option value="neon" data-i18n="vibeNeon">Neon Studio</option>
+          <option value="archive" data-i18n="vibeArchive">Archival Terminal</option>
+          <option value="minimal" data-i18n="vibeMinimal">Minimal Editorial</option>
+          <option value="cosmic" data-i18n="vibeCosmic">Cosmic Ink</option>
+        </select>
+      </div>
+      <div>
+        <label for="promptSubject" data-i18n="lbSubject">Subject (your words)</label>
+        <input id="promptSubject" type="text" data-i18n-ph="phSubject" placeholder="a red fox in a raincoat, paper origami owl…">
+      </div>
+      <div>
+        <label for="promptPlatform" data-i18n="lbPlatform">Target model</label>
+        <select id="promptPlatform">
+          <option value="universal" data-i18n="optUniversal">Universal (Flux / DALL·E / GPT-Image)</option>
+          <option value="midjourney" data-i18n="optMidjourney">Midjourney</option>
+          <option value="sdxl" data-i18n="optSdxl">Stable Diffusion / SDXL</option>
+        </select>
+      </div>
+    </div>
+    <div class="vibe-chips" id="vibeChips"></div>
+    <p class="hint" data-i18n="promptNote">Prompts are in English — image models handle it best. The detected vibe values come from your avatar pixels (brightness, saturation, temperature, contrast, edge detail), measured locally. This page has no vision model, so the subject comes from your words and the palette from your avatar.</p>
+    <div class="prompt-grid" id="promptGrid"></div>
+    <div class="actions">
+      <button class="btn small" id="copyAllPrompts" type="button" data-i18n="copyAllPrompts">Copy all prompts</button>
+    </div>
+  </section>
+
   <p class="foot" data-i18n-html="foot">Avatar Profile Forge — free, open source (MIT). Built by Пень (<code>pen_les</code>) · for a full avatar-led profile design visit <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a>.</p>
 </div>
 
@@ -238,7 +305,7 @@
     en: {
       cta: "Need a full profile design? → vo1ic.github.io",
       heroTitle: "Your avatar is a <span>palette, banner and README</span>.",
-      heroLead: "Drop an image — get matching colors, a 1280×320 GitHub banner (SVG/PNG) and a ready <code>README.md</code>. Everything runs in your browser; your file is never uploaded.",
+      heroLead: "Drop an image — get matching colors, a 1280×320 GitHub banner (SVG/PNG), a ready <code>README.md</code> and an AI image prompt pack for Midjourney / Flux / SDXL. Paste the generated art back as your banner background. Everything runs in your browser; your files are never uploaded.",
       sec1: "1 · Avatar & details",
       dropTitle: "Click or drop an image",
       dropSub: "PNG, JPG, WebP, SVG · up to 2 MB · processed locally",
@@ -271,12 +338,32 @@
       errType: "That file does not look like an image.",
       errSize: "File is larger than 2 MB — please use a smaller image.",
       errRead: "Could not read that image.",
-      errExport: "Could not render the PNG in this browser. Try the SVG download instead."
+      errExport: "Could not render the PNG in this browser. Try the SVG download instead.",
+      errBgSize: "Background image is larger than 8 MB — please use a smaller file.",
+      tplArt: "AI Art",
+      bgTitle: "AI background (optional)", bgDrop: "Upload AI-generated art", bgSub: "Used as full-bleed banner background",
+      bgLoaded: "AI background ready — adjust scrim below", bgNeeded: "Upload AI art, or pick another style",
+      lbScrim: "Dark scrim", btnClearBg: "Remove background",
+      secPrompts: "4 · AI image prompt pack",
+      promptLead: "Workflow: describe your subject (one line) → pick a vibe → copy the prompts into Midjourney, Flux, SDXL or DALL·E → upload the generated art above as <b>AI background</b> and export the finished banner + README. Four prompt slots are tuned to the exact assets this page builds.",
+      promptNote: "Prompts are in English — image models handle it best. The detected vibe values come from your avatar pixels (brightness, saturation, temperature, contrast, edge detail), measured locally. This page has no vision model, so the subject comes from your words and the palette from your avatar.",
+      lbVibe: "Style vibe", vibeAuto: "Auto (recommended)", vibeWorkshop: "Moss Workshop", vibeNeon: "Neon Studio", vibeArchive: "Archival Terminal", vibeMinimal: "Minimal Editorial", vibeCosmic: "Cosmic Ink",
+      lbSubject: "Subject (your words)", phSubject: "a red fox in a raincoat, paper origami owl…",
+      lbPlatform: "Target model", optUniversal: "Universal (Flux / DALL·E / GPT-Image)", optMidjourney: "Midjourney", optSdxl: "Stable Diffusion / SDXL",
+      copyPrompt: "Copy prompt", copyAllPrompts: "Copy all prompts",
+      promptBanner: "Banner artwork · 4:1", tipBanner: "Upload the result above as AI background; the left third holds the motif, the right side stays clean for your name.",
+      promptAvatar: "Avatar restyle · 1:1", tipAvatar: "Use your current avatar as a reference image (img2img, denoise 0.35–0.5) to keep the likeness.",
+      promptBackground: "Seamless background · 1:1", tipBackground: "A quiet texture to tile behind cards or sections; no characters, leaves room for text.",
+      promptSocial: "Social preview · 16:9", tipSocial: "Great as an Open Graph image or website hero next to your banner.",
+      detTemperature: "Temperature", detSaturation: "Saturation", detBrightness: "Brightness", detDetail: "Detail",
+      lblWarm: "warm", lblCool: "cool", lblBalanced: "balanced", lblVivid: "vivid", lblMuted: "muted",
+      lblDark: "dark", lblMid: "mid", lblBright: "bright", lblIntricate: "intricate", lblClean: "clean", lblModerate: "moderate",
+      vibeTagAuto: "auto",
     },
     uk: {
       cta: "Потрібен повний дизайн профілю? → vo1ic.github.io",
       heroTitle: "Твій аватар — це <span>палітра, банер і README</span>.",
-      heroLead: "Завантаж картинку — інструмент витягне кольори, зробить SVG/PNG-банер 1280×320 для GitHub і готовий <code>README.md</code>. Усе працює у браузері; файл нікуди не надсилається.",
+      heroLead: "Завантаж картинку — інструмент витягне кольори, зробить SVG/PNG-банер 1280×320 для GitHub, готовий <code>README.md</code> і AI-пакет промптів для Midjourney / Flux / SDXL. Згенерований арт встав обратно як фон банера. Усе працює у браузері; файли нікуди не надсилаються.",
       sec1: "1 · Аватар і дані",
       dropTitle: "Клікни або перетягни картинку",
       dropSub: "PNG, JPG, WebP, SVG · до 2 МБ · обробка локально",
@@ -309,7 +396,27 @@
       errType: "Це не схоже на зображення.",
       errSize: "Файл більший за 2 МБ — візьми менший.",
       errRead: "Не вдалося відкрити зображення.",
-      errExport: "Не вдалося відрендерити PNG у цьому браузері. Спробуй завантажити SVG."
+      errExport: "Не вдалося відрендерити PNG у цьому браузері. Спробуй завантажити SVG.",
+      errBgSize: "Фонова картинка більша за 8 МБ — візьми менший файл.",
+      tplArt: "AI Art",
+      bgTitle: "AI-фон (необов'язково)", bgDrop: "Завантаж AI-арт", bgSub: "Стане фоном банера на весь екран",
+      bgLoaded: "AI-фон готовий — підкрути затемнення нижче", bgNeeded: "Завантаж AI-арт або вибери інший стиль",
+      lbScrim: "Затемнення", btnClearBg: "Прибрати фон",
+      secPrompts: "4 · AI-пакет промптів",
+      promptLead: "Як це працює: опиши сюжет одним рядком → вибери вайб → скопіюй промпти в Midjourney, Flux, SDXL чи DALL·E → завантаж згенерований арт вище як <b>AI-фон</b> і експортуй готовий банер + README. Чотири слоти промптів підігнані під конкретні активи, які будує ця сторінка.",
+      promptNote: "Промпти англійською — моделі зображень так працюють краще. Визначені значення вайбу взяті з пікселів твого аватара (яскравість, насиченість, температура, контраст, деталізація) і пораховані локально. Тут немає vision-моделі, тож сюжет береться з твоїх слів, а палітра — з аватара.",
+      lbVibe: "Стиль-вайб", vibeAuto: "Авто (рекомендовано)", vibeWorkshop: "Мохова майстерня", vibeNeon: "Неонова студія", vibeArchive: "Архівний термінал", vibeMinimal: "Мінімал-редакція", vibeCosmic: "Космічне чорнило",
+      lbSubject: "Сюжет (своїми словами)", phSubject: "руда лисиця в дощовику, паперова сова…",
+      lbPlatform: "Цільова модель", optUniversal: "Універсальний (Flux / DALL·E / GPT-Image)", optMidjourney: "Midjourney", optSdxl: "Stable Diffusion / SDXL",
+      copyPrompt: "Копіювати промпт", copyAllPrompts: "Копіювати всі промпти",
+      promptBanner: "Арт для банера · 4:1", tipBanner: "Завантаж результат вище як AI-фон; ліва третина — мотив, права лишається чистою для імені.",
+      promptAvatar: "Стиль аватара · 1:1", tipAvatar: "Використай поточний аватар як референс (img2img, denoise 0.35–0.5), щоб зберегти схожість.",
+      promptBackground: "Безшовний фон · 1:1", tipBackground: "Тиха текстура для тайлінгу за картками чи секціями; без персонажів, лишає місце для тексту.",
+      promptSocial: "Соц-прев'ю · 16:9", tipSocial: "Гарно як Open Graph-зображення або hero сайту поруч із банером.",
+      detTemperature: "Температура", detSaturation: "Насиченість", detBrightness: "Яскравість", detDetail: "Деталізація",
+      lblWarm: "тепле", lblCool: "холодне", lblBalanced: "збалансоване", lblVivid: "насичене", lblMuted: "приглушене",
+      lblDark: "темне", lblMid: "середнє", lblBright: "світле", lblIntricate: "детальне", lblClean: "чисте", lblModerate: "помірне",
+      vibeTagAuto: "авто",
     }
   };
 
@@ -320,7 +427,7 @@
   };
   var FIELDS = ["name", "handle", "role", "about", "currently", "stack", "website", "contact"];
   var KEY = "apf_state_v2";
-  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "" };
+  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgScrim: 55, vibe: "auto", platform: "universal", pack: null, packText: "" };
 
   function T(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
 
@@ -371,19 +478,101 @@
     });
   }
 
+  function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function labelValue(prefix, value) {
+    return T(prefix + cap(value || "balanced"));
+  }
+
+  function syncTemplateButtons() {
+    document.querySelectorAll("[data-template]").forEach(function (x) {
+      x.classList.toggle("active", x.getAttribute("data-template") === state.template);
+    });
+  }
+
+  function renderPrompts(pack) {
+    var l = (pack.analysis && pack.analysis.labels) || {};
+    $("promptVibeTag").textContent = T("vibe" + cap(pack.vibe)) + (state.vibe === "auto" ? " · " + T("vibeTagAuto") : "");
+
+    var chips = $("vibeChips");
+    chips.textContent = "";
+    [
+      ["detTemperature", l.temperature], ["detSaturation", l.saturation],
+      ["detBrightness", l.brightness], ["detDetail", l.detail]
+    ].forEach(function (pair) {
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      var b = document.createElement("b");
+      b.textContent = T(pair[0]);
+      chip.appendChild(b);
+      chip.appendChild(document.createTextNode(": " + labelValue("lbl", pair[1])));
+      chips.appendChild(chip);
+    });
+
+    var grid = $("promptGrid");
+    grid.textContent = "";
+    pack.prompts.forEach(function (p) {
+      var item = document.createElement("article");
+      item.className = "prompt-item";
+      var head = document.createElement("div");
+      head.className = "prompt-head";
+      var h3 = document.createElement("h3");
+      h3.textContent = T(p.titleKey);
+      head.appendChild(h3);
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = p.aspect + " · " + p.width + "×" + p.height;
+      head.appendChild(tag);
+      item.appendChild(head);
+      var tip = document.createElement("p");
+      tip.className = "tip";
+      tip.textContent = T(p.tipKey);
+      item.appendChild(tip);
+      var pre = document.createElement("pre");
+      pre.textContent = p.text;
+      item.appendChild(pre);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn small";
+      btn.textContent = T("copyPrompt");
+      btn.addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(p.text).then(function () { flashButton(btn, T("copied")); }).catch(function () {});
+        else flashButton(btn, T("copied"));
+      });
+      item.appendChild(btn);
+      grid.appendChild(item);
+    });
+
+    state.packText = pack.prompts.map(function (p) {
+      return "### " + T(p.titleKey) + " (" + p.aspect + ", " + p.width + "×" + p.height + ")\n" + p.text;
+    }).join("\n\n");
+  }
+
   function render() {
     if (!state.roles) setRoles(C.PRESETS.indigo);
     var roles = currentRoles();
     var data = readData();
-    state.svg = C.buildSvg(data, roles, state.template, state.avatar);
+    state.svg = C.buildSvg(data, roles, state.template, state.avatar, { bgHref: state.bgHref, scrim: state.bgScrim / 100 });
     $("bannerBox").innerHTML = state.svg;
     state.readme = C.buildReadme(data, roles, { lang: $("outLang").value, bannerFile: $("bannerFile").value, banner: true });
     $("readmeOut").textContent = state.readme;
     $("fileSizeTag").textContent = state.avatar ? T("fileFromAvatar") : T("paletteAuto");
     var lowContrast = C.contrast(roles.text, roles.bg) < 4.5 || C.contrast(roles.primary, roles.bg) < 3 || C.contrast(roles.accent, roles.bg) < 3;
     $("contrastWarn").style.display = lowContrast ? "block" : "none";
+    if (state.template === "art" && !state.bgHref) $("bgStatus").textContent = T("bgNeeded");
+    else if (state.bgHref) $("bgStatus").textContent = T("bgLoaded");
     renderPalette();
+
+    var pack = C.buildPromptPack(data, roles, state.analysis || C.analyzePixels([], 0, 0), {
+      vibe: state.vibe === "auto" ? undefined : state.vibe,
+      subject: $("promptSubject").value,
+      platform: $("promptPlatform").value
+    });
+    state.pack = pack;
+    renderPrompts(pack);
+
     $("dlSvg").disabled = false; $("dlPng").disabled = false; $("copyReadme").disabled = false; $("dlReadme").disabled = false;
+    $("copyAllPrompts").disabled = false;
     saveState();
   }
 
@@ -409,7 +598,8 @@
         lang: state.lang, template: state.template, outLang: state.outLang,
         outLangManual: state.outLangManual, bannerFile: $("bannerFile").value,
         colors: { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value },
-        paletteColors: state.paletteColors, fields: fields, hasCustom: true
+        paletteColors: state.paletteColors, fields: fields, hasCustom: true,
+        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim
       }));
     } catch (e) { /* storage may be disabled */ }
   }
@@ -421,6 +611,10 @@
       FIELDS.forEach(function (id) { if (typeof saved.fields[id] === "string") $(id).value = saved.fields[id]; });
       state.lang = I18N[saved.lang] ? saved.lang : state.lang;
       state.template = saved.template === "split" || saved.template === "minimal" ? saved.template : "classic";
+      if (["workshop", "neon", "archive", "minimal", "cosmic"].indexOf(saved.vibe) !== -1) state.vibe = saved.vibe;
+      if (typeof saved.subject === "string") $("promptSubject").value = saved.subject;
+      if (saved.platform === "midjourney" || saved.platform === "sdxl") state.platform = saved.platform;
+      if (typeof saved.scrim === "number" && saved.scrim >= 0 && saved.scrim <= 85) state.bgScrim = saved.scrim;
       state.outLangManual = !!saved.outLangManual;
       if (saved.outLang === "uk" || saved.outLang === "en") state.outLang = saved.outLang;
       if (saved.bannerFile === "banner.svg") { state.bannerFile = "banner.svg"; $("bannerFile").value = "banner.svg"; }
@@ -459,11 +653,42 @@
           var sm = document.createElement("canvas"); sm.width = 96; sm.height = 96;
           var sctx = sm.getContext("2d"); sctx.drawImage(img, sx, sy, min, min, 0, 0, 96, 96);
           var pixels = sctx.getImageData(0, 0, 96, 96).data;
+          state.analysis = C.analyzePixels(pixels, 96, 96);
           var extracted = C.extractPalette(pixels, 5);
           setRoles(C.deriveRoles(extracted));
         } catch (err) {
           try { state.avatar = e.target.result; } catch (e2) { /* ignore */ }
         }
+        render();
+      };
+      img.onerror = function () { alert(T("errRead")); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function loadBackground(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { alert(T("errType")); return; }
+    if (file.size > 8 * 1024 * 1024) { alert(T("errBgSize")); return; }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+          var scale = Math.max(1280 / w, 320 / h);
+          var sw = 1280 / scale, sh = 320 / scale, sx = (w - sw) / 2, sy = (h - sh) / 2;
+          var canvas = document.createElement("canvas");
+          canvas.width = 1280; canvas.height = 320;
+          canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, 1280, 320);
+          state.bgHref = canvas.toDataURL("image/jpeg", 0.82);
+          state.template = "art";
+          var prev = $("bgPreview"); prev.textContent = "";
+          var pimg = document.createElement("img"); pimg.src = state.bgHref; pimg.alt = "AI background"; prev.appendChild(pimg);
+          $("bgDrop").classList.add("has-bg");
+          syncTemplateButtons();
+        } catch (err) { alert(T("errRead")); }
         render();
       };
       img.onerror = function () { alert(T("errRead")); };
@@ -534,7 +759,7 @@
     document.querySelectorAll("[data-template]").forEach(function (b) {
       b.addEventListener("click", function () {
         state.template = b.getAttribute("data-template");
-        document.querySelectorAll("[data-template]").forEach(function (x) { x.classList.toggle("active", x === b); });
+        syncTemplateButtons();
         render();
       });
     });
@@ -561,10 +786,16 @@
     $("reset").addEventListener("click", function () {
       try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       state.avatar = null; state.paletteColors = []; state.outLangManual = false;
+      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgScrim = 55;
+      state.vibe = "auto"; state.platform = "universal"; state.template = "classic";
       FIELDS.forEach(function (id) { $(id).value = ""; });
       $("avatarPreview").textContent = ""; $("avatarFile").value = "";
+      $("bgPreview").textContent = ""; $("bgFile").value = ""; $("bgDrop").classList.remove("has-bg");
+      $("bgStatus").textContent = T("bgSub"); $("bgScrim").value = "55"; $("scrimVal").textContent = "55%";
+      $("promptSubject").value = ""; $("vibeSel").value = "auto"; $("promptPlatform").value = "universal";
       $("outLang").value = state.lang; $("bannerFile").value = "banner.png";
       setRoles(C.PRESETS.indigo);
+      syncTemplateButtons();
       render();
     });
 
@@ -582,21 +813,64 @@
       if (navigator.clipboard) navigator.clipboard.writeText(state.readme).then(done).catch(function () {});
       else done();
     });
+
+    // AI background
+    $("bgFile").addEventListener("change", function (e) { loadBackground(e.target.files[0]); });
+    var bgDrop = $("bgDrop");
+    ["dragenter", "dragover"].forEach(function (ev) {
+      bgDrop.addEventListener(ev, function (e) { e.preventDefault(); bgDrop.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      bgDrop.addEventListener(ev, function (e) { e.preventDefault(); bgDrop.classList.remove("over"); });
+    });
+    bgDrop.addEventListener("drop", function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      loadBackground(f);
+    });
+    $("bgScrim").addEventListener("input", function () {
+      state.bgScrim = parseInt($("bgScrim").value, 10) || 0;
+      $("scrimVal").textContent = state.bgScrim + "%";
+      render();
+    });
+    $("bgClear").addEventListener("click", function () {
+      state.bgHref = null;
+      $("bgFile").value = "";
+      $("bgPreview").textContent = "";
+      $("bgDrop").classList.remove("has-bg");
+      $("bgStatus").textContent = T("bgSub");
+      if (state.template === "art") state.template = "classic";
+      syncTemplateButtons();
+      render();
+    });
+
+    // AI prompt pack
+    $("vibeSel").addEventListener("change", function () { state.vibe = $("vibeSel").value; render(); });
+    $("promptSubject").addEventListener("input", render);
+    $("promptPlatform").addEventListener("change", function () { state.platform = $("promptPlatform").value; render(); });
+    $("copyAllPrompts").addEventListener("click", function () {
+      var btn = $("copyAllPrompts");
+      var done = function () { flashButton(btn, T("copied")); };
+      if (navigator.clipboard) navigator.clipboard.writeText(state.packText || "").then(done).catch(function () {});
+      else done();
+    });
   }
 
   // ---------- init ----------
   state.lang = detectLang();
   state.outLang = state.lang;
+  state.analysis = C.analyzePixels([], 0, 0);
   var restored = loadState();
   if (!restored) {
     Object.keys(DEFAULTS).forEach(function (k) { $(k).value = DEFAULTS[k]; });
     setRoles(C.PRESETS.indigo);
   }
-  document.querySelectorAll("[data-template]").forEach(function (x) {
-    x.classList.toggle("active", x.getAttribute("data-template") === state.template);
-  });
   $("outLang").value = state.outLang;
   $("bannerFile").value = state.bannerFile;
+  $("vibeSel").value = state.vibe;
+  $("promptPlatform").value = state.platform;
+  $("bgScrim").value = String(state.bgScrim);
+  $("scrimVal").textContent = state.bgScrim + "%";
+  syncTemplateButtons();
   applyLanguage(state.lang);
   bind();
   render();

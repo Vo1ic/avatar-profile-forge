@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.3.0 — 2026-12-17
+
+"AI prompt pack + AI-art banners" release.
+
+### Added
+- **AI image prompt pack (section 4):** four ready prompts tuned to this page's outputs — Banner artwork (4:1 / 1280×320), Avatar restyle (1:1 / 1024×1024), Seamless background (1:1), Social preview (16:9 / 1600×900).
+- **Prompt targets:** Universal (Flux / DALL·E / GPT-Image), Midjourney (`--ar`, `--style raw`, `--no`), Stable Diffusion / SDXL (positive + Negative prompt + resolution).
+- **Style vibes:** Moss Workshop, Neon Studio, Archival Terminal, Minimal Editorial, Cosmic Ink, plus deterministic **Auto** recommendation.
+- **On-device avatar analysis:** brightness, saturation, temperature (warm/cool), contrast and Sobel edge detail measured from pixels — displayed as readable chips and used to pick a recommended vibe. No ML/vision model, no uploads.
+- **Subject line:** the user's own words for the subject are merged with measured palette/vibe/composition instructions (background prompt stays character-free).
+- **AI background upload + "AI Art" banner template:** drop the generated artwork back to become a full-bleed banner background, with a dark-scrim slider (0–85%) and automatic cover-crop to 1280×320. PNG export and SVG include it.
+- New tests (17 total) for pixel analysis, vibe recommendation, prompt-pack determinism/formatting (all three targets), and the art template/scrim.
+
+### Changed
+- Hero, meta description, README and screenshot document the full workflow: avatar → palette/banner/README → AI prompts → AI-art banner.
+- Background uses the palette roles for scrim and text contrast so overlays stay readable.
+
 ## v0.2.0 — 2026-12-17
 
 Major upgrade after first-day review.

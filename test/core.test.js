@@ -119,3 +119,102 @@ test("deriveRoles: picks saturated primary and distinct accent over dull shade",
   assert.equal(roles.accent, "#d9a441");
   assert.equal(roles.text, "#f2f0e6");
 });
+
+// ---------- v0.3: pixel analysis & AI prompt pack ----------
+
+function solidData(r, g, b, w, h, a = 255) {
+  const d = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = a;
+  }
+  return d;
+}
+
+test("analyzePixels: warm vs cool, dark vs bright, checkerboard detail", () => {
+  const red = C.analyzePixels(solidData(200, 60, 30, 32, 32), 32, 32);
+  assert.equal(red.labels.temperature, "warm");
+  assert.equal(red.labels.saturation, "vivid");
+  const blue = C.analyzePixels(solidData(20, 40, 160, 32, 32), 32, 32);
+  assert.equal(blue.labels.temperature, "cool");
+  const dark = C.analyzePixels(solidData(10, 10, 10, 32, 32), 32, 32);
+  assert.equal(dark.labels.brightness, "dark");
+  const white = C.analyzePixels(solidData(250, 250, 250, 32, 32), 32, 32);
+  assert.equal(white.labels.brightness, "bright");
+  const w = 32, h = 32;
+  const board = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = ((x >> 1) + (y >> 1)) % 2 ? 240 : 15;
+    const i = (y * w + x) * 4;
+    board[i] = board[i + 1] = board[i + 2] = v; board[i + 3] = 255;
+  }
+  const detailed = C.analyzePixels(board, w, h);
+  assert.ok(detailed.detail > dark.detail, "checkerboard has higher edge detail than flat");
+  assert.equal(C.analyzePixels(new Uint8ClampedArray(0), 0, 0).labels.brightness, "mid");
+});
+
+test("recommendVibe: deterministic mapping from measured labels", () => {
+  const mk = (labels) => ({ labels });
+  assert.equal(C.recommendVibe(mk({ temperature: "warm", saturation: "balanced", brightness: "mid", detail: "moderate" })), "workshop");
+  assert.equal(C.recommendVibe(mk({ temperature: "cool", saturation: "vivid", brightness: "dark", detail: "moderate" })), "neon");
+  assert.equal(C.recommendVibe(mk({ temperature: "cool", saturation: "muted", brightness: "dark", detail: "moderate" })), "archive");
+  assert.equal(C.recommendVibe(mk({ temperature: "warm", saturation: "vivid", brightness: "mid", detail: "moderate" })), "cosmic");
+});
+
+test("buildPromptPack: 4 slots with palette, subject, vibe and platform syntax", () => {
+  const roles = C.PRESETS.moss;
+  const analysis = { labels: { temperature: "warm", saturation: "muted", brightness: "dark", detail: "moderate" }, temperature: "warm" };
+  const opts = { subject: "a paper origami owl\nwith amber eyes", platform: "universal" };
+  const a = C.buildPromptPack({ name: "Jane" }, roles, analysis, opts);
+  const b = C.buildPromptPack({ name: "Jane" }, roles, analysis, opts);
+  assert.deepEqual(a, b, "deterministic");
+  assert.equal(a.recommendedVibe, "workshop");
+  assert.equal(a.vibe, "workshop");
+  assert.deepEqual(a.prompts.map((p) => p.id), ["banner", "avatar", "background", "social"]);
+  assert.deepEqual(a.prompts.map((p) => p.aspect), ["4:1", "1:1", "1:1", "16:9"]);
+  for (const p of a.prompts) {
+    if (p.id === "background") {
+      assert.ok(/no characters/i.test(p.text), "background prompt stays character-free");
+    } else {
+      assert.ok(p.text.includes("paper origami owl with amber eyes"), "subject included in " + p.id);
+    }
+    assert.ok(!p.text.includes("\nwith amber"), "subject newlines sanitized");
+    roles.colors.forEach((hex) => assert.ok(p.text.includes(hex), "every extracted palette color present: " + hex));
+    assert.ok(/no text|no watermark/i.test(p.text), "asks for text-free art");
+  }
+});
+
+test("buildPromptPack: Midjourney and SDXL syntax differ", () => {
+  const roles = C.PRESETS.indigo;
+  const analysis = C.analyzePixels([], 0, 0);
+  const mj = C.buildPromptPack({}, roles, analysis, { platform: "midjourney" });
+  assert.ok(mj.prompts[0].text.includes("--ar 4:1"));
+  assert.ok(mj.prompts[3].text.includes("--ar 16:9"));
+  assert.ok(mj.prompts[0].text.includes("--no"));
+  const sd = C.buildPromptPack({}, roles, analysis, { platform: "sdxl" });
+  assert.ok(sd.prompts[0].text.includes("Negative prompt:"));
+  assert.ok(sd.prompts[0].text.includes("1280×320"));
+  const uni = C.buildPromptPack({}, roles, analysis, { platform: "universal" });
+  assert.ok(uni.prompts[0].text.includes("Avoid:"));
+});
+
+test("buildPromptPack: explicit vibe overrides recommendation", () => {
+  const analysis = C.analyzePixels(solidData(200, 60, 30, 16, 16), 16, 16);
+  const pack = C.buildPromptPack({}, C.PRESETS.indigo, analysis, { vibe: "cosmic", platform: "universal" });
+  assert.equal(pack.vibe, "cosmic");
+  assert.ok(pack.prompts[0].text.includes("ink-wash cosmos"));
+  assert.notEqual(pack.prompts[0].text, C.buildPromptPack({}, C.PRESETS.indigo, analysis, { vibe: "neon" }).prompts[0].text);
+});
+
+test("buildSvg: art template embeds background and respects scrim", () => {
+  const roles = C.PRESETS.moss;
+  const bg = "data:image/jpeg;base64,AAAA";
+  const svg = C.buildSvg({ name: "Jane" }, roles, "art", null, { bgHref: bg, scrim: 0.65 });
+  assert.ok(svg.includes('href="data:image/jpeg;base64,AAAA"'));
+  assert.ok(svg.includes('opacity="0.65"'));
+  assert.ok(svg.includes('aria-label="Jane'));
+  const fallback = C.buildSvg({ name: "Jane" }, roles, "art", null, {});
+  assert.ok(fallback.startsWith("<svg") && fallback.endsWith("</svg>"));
+  assert.ok(!fallback.includes("data:image/jpeg"));
+  const clamped = C.buildSvg({ name: "Jane" }, roles, "art", null, { bgHref: bg, scrim: 5 });
+  assert.ok(clamped.includes('opacity="0.9"'), "scrim clamped to 0.9");
+});

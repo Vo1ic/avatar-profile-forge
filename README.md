@@ -1,7 +1,7 @@
 # Avatar Profile Forge
 
-**Turn your avatar into a matching GitHub profile: 5-color palette, 1280×320 banner (SVG/PNG), and a ready Profile README.**
-Free, open source, zero dependencies, and it runs entirely in your browser — no uploads, no accounts, no tracking.
+**Turn your avatar into a matching GitHub profile — palette, banner, README, and an AI image prompt pack that can come back as your banner artwork.**
+Free, open source, zero dependencies, runs entirely in your browser: no uploads, no accounts, no API keys, no tracking.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -9,15 +9,52 @@ Free, open source, zero dependencies, and it runs entirely in your browser — n
 
 **Live app:** https://vo1ic.github.io/avatar-profile-forge/
 
+## The workflow
+
+1. **Drop your avatar** → get a measured palette and an auto-recommended style vibe.
+2. **Get deterministic outputs**: a 5-color palette, a 1280×320 banner (SVG + 2560×640 PNG), and a ready `README.md`.
+3. **Take the AI prompt pack**: four prompts tuned to the exact slots this page builds — copy them into Midjourney, Flux, SDXL or DALL·E, optionally with your own one-line subject.
+4. **Bring the generated art back**: upload it as **AI background**, adjust the dark scrim, and export the finished **AI Art** banner + README.
+
 ## Features
 
-- **Avatar → palette.** Drop an avatar (PNG, JPG, WebP, SVG, up to 2 MB). Everything is processed locally with `FileReader` and `<canvas>`; no bytes leave your machine. Colors are extracted with deterministic k-means (5 colors, farthest-point init, 12 iterations) and tuned for readable contrast.
-- **Banner right away.** A matching **1280×320** banner is generated as SVG: centered, circular avatar crop; name and handle; role and stack line; palette bars. Export a **PNG at 2560×640** (safe for GitHub) or download the vector **banner.svg**.
-- **Three banner styles:** Classic, Split, Minimal.
-- **Editable palette.** Background, primary, accent and text roles each have a color picker, plus Indigo/Moss presets and a "re-extract from avatar" action. A low-contrast warning appears when text or accents become hard to read.
-- **Ready `README.md`.** Generated with your banner, headline, intro, "Currently" line, palette-colored tech-stack badges, validated contact links (website / Telegram / email / GitHub), and credit. Choose **README language** (English or Ukrainian) and whether it references `banner.png` or `banner.svg`.
-- **Bilingual UI.** English and Ukrainian (auto-detected, with a manual EN/UA switch). Settings persist in `localStorage`; your avatar never does.
-- **Privacy by design.** The app makes zero network requests. Generated README uses plain Markdown and shields.io badge URLs only when you paste it into GitHub.
+### Palette & avatar analysis
+- Avatar upload (PNG, JPG, WebP, SVG, up to 2 MB) processed locally with `FileReader` + `<canvas>`.
+- **Deterministic k-means** palette extraction (5 colors, farthest-point init, 12 iterations, luminance sort, near-duplicate merge) and WCAG-tuned roles: background, primary, accent, text.
+- **Avatar vibe metrics** computed from pixels: brightness, saturation, warmth (warm/cool), contrast, and Sobel edge detail.
+- Avatar center-cropped to 256×256 PNG before embedding (smaller SVG, consistent circle crop).
+- Editable palette with color pickers, Indigo/Moss presets, "re-extract from avatar", HEX copy swatches, and a low-contrast warning.
+
+### Banner
+- **Four templates**: Classic, Split, Minimal, and **AI Art** (full-bleed uploaded artwork + palette-aware dark scrim and left fade).
+- Export `banner.svg` and `banner.png` at **2560×640 (2×)**.
+- Dark scrim slider (0–85%) for AI backgrounds; automatic cover-crop of the uploaded background to 1280×320.
+
+### README
+- `README.md` generator: banner header, headline, intro, "Currently" line, palette-colored tech-stack badges, validated website/Telegram/email/GitHub links, credit.
+- README language: **English** or **Ukrainian**; choose `banner.png` or `banner.svg` in the output.
+- GitHub-ready: Markdown with shields.io badges only where you paste it into GitHub.
+
+### AI image prompt pack
+A dedicated section builds four ready prompts for generative image models:
+
+| Slot | Aspect | Resolution | Purpose |
+|---|---|---|---|
+| Banner artwork | 4:1 | 1280×320 | Panoramic header art; motif on the left third, clean space on the right for your name |
+| Avatar restyle | 1:1 | 1024×1024 | Restyle your existing avatar as a reference (img2img, denoise 0.35–0.5) |
+| Seamless background | 1:1 | 1024×1024 | Character-free tiling texture for cards/sections |
+| Social preview | 16:9 | 1600×900 | Open Graph image or website hero |
+
+- **Target models:** Universal (Flux / DALL·E / GPT-Image), **Midjourney** (`--ar`, `--style raw`, `--no`), **Stable Diffusion / SDXL** (positive + `Negative prompt` + resolution).
+- **Style vibes:** Moss Workshop, Neon Studio, Archival Terminal, Minimal Editorial, Cosmic Ink — plus a deterministic **Auto** recommendation derived from the measured avatar metrics.
+- **Your subject line** (one line, e.g. "a red fox in a raincoat") is merged with measured palette hexes, vibe style/lighting/texture descriptors, composition and negative prompts. The background prompt deliberately stays character-free.
+- Prompt text is in English (image models handle it best); the UI and README are **English + Ukrainian**.
+- Honest limits: this page has **no vision model** — it measures pixels (palette, warmth, contrast, detail) and uses your words for the subject. Nothing is sent to a server.
+
+### UX & engineering
+- Live re-render on every input; settings persist in `localStorage` (avatar and AI background are never stored).
+- `core.js` is DOM-free (UMD: browser + Node): color math, palette extraction, pixel analysis, banner SVG builder (4 templates), README builder (EN/UK), prompt pack builder.
+- **17 Node tests**: `node --test test/` (color math, contrast guarantees, deterministic palette extraction, pixel analysis, vibe recommendation, all templates + AI background scrim, README EN/UK + validation, prompt pack syntax for 3 targets, XML/Markdown escaping).
 
 ## Use it live
 
@@ -29,52 +66,42 @@ Open **https://vo1ic.github.io/avatar-profile-forge/**.
 2. Add `banner.png` (or `banner.svg`) and `README.md` generated by the tool to the repository root.
 3. Commit — then open your GitHub profile.
 
-## Run locally
-
-No build step, no dependencies.
+## Run locally & tests
 
 ```bash
-# option A: just open index.html in a browser
-# option B: serve the folder
-python3 -m http.server 8080
-# then open http://localhost:8080
-```
+# no build step, no dependencies
+python3 -m http.server 8080   # or just open index.html
 
-## Tests
-
-Core logic lives in `core.js` and has no DOM dependencies, so it is tested directly in Node:
-
-```bash
-node --test test/
+node --test test/             # 17 tests
 # or: npm test
 ```
-
-The suite covers color math, deterministic palette extraction, palette roles and WCAG contrast guarantees, XML/Markdown escaping, all three banner templates, and README generation in both languages.
 
 ## Project layout
 
 | Path | What it is |
 |---|---|
-| `index.html` | app UI, i18n and browser logic |
-| `core.js` | pure logic: color math, palette extraction, SVG banner and README builders (UMD: browser + Node) |
-| `test/core.test.js` | Node test suite |
+| `index.html` | app UI, bilingual i18n, browser logic |
+| `core.js` | pure logic: color math, palette, pixel analysis, SVG banners, README, AI prompt pack (UMD) |
+| `test/core.test.js` | 17 Node tests |
 | `preview.png` | interface screenshot |
 | `CHANGELOG.md` | version history |
 | `LICENSE` | MIT |
 
-## Privacy
+## How it compares (research notes)
 
-- Zero network requests from the app.
-- Your avatar is never uploaded; palette extraction and cropping happen in your browser tab.
-- Only the generated `README.md` uses external badge URLs (shields.io) when rendered by GitHub.
+Prior art reviewed while designing v0.3:
+
+- **Image → prompt tools** such as `macchant/imex` and `ai-vision-prompt-generator` reverse-engineer an image into model-specific prompts (Midjourney/SDXL/Flux) using palettes, aspect ratios, optional VLM or ML models. They are strong at describing arbitrary reference images, but are not tied to building a GitHub profile, and the fuller versions depend on API keys, browser extensions or heavy local ML.
+- **Profile banner / README generators** such as `github/octocanvas`, `Furina-he/gitskins`, `carlosreyesdev/bannergen` and the classic README generators produce banners, cards or skins from profile data/brand kits, but do not generate prompts for AI artwork or feed AI-generated art back into the banner.
+- **Avatar Profile Forge** sits in the gap between the two: deterministic, offline, key-free palette + avatar-vibe measurement → profile-slot-specific AI prompts (4 slots, 3 model targets, 5 vibes) → round-trip **AI Art banner** compositing → README export. It does not pretend to "understand" the subject semantically; it tells you exactly what it measures and asks you for one line about the subject.
 
 ## Roadmap
 
-- light/dark banner variants and custom layout sizes
-- drag-to-reposition avatar crop
-- more palette algorithms (median cut, dominant hue) and color-blind safe presets
+- drag-to-reposition avatar/background crop
+- prompt variations / light mood presets and more model targets (Ideogram, Leonardo)
+- optional light/dark banner variants and export of a ready `username/username` repo bundle
+- WCAG suggestions for palette roles and color-blind-safe presets
 - optional GitHub Action to regenerate the banner when the avatar changes
-- export a ready-to-publish `username/username` repo bundle
 
 ## Credits
 
