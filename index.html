@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avatar Profile Forge — avatar → palette → banner → README</title>
-<meta name="description" content="Free browser tool: drop your avatar, get a 5-color palette, a GitHub banner (SVG/PNG), a ready Profile README, and an AI image prompt pack for Midjourney, Flux or SDXL — then drop the AI art back as your banner background. No uploads, no tracking.">
+<meta name="description" content="Free browser tool: drop your avatar, get a 5-color palette, a GitHub banner (SVG/PNG), a ready Profile README, an AI image prompt pack for Midjourney/Flux/SDXL, and a one-click profile kit (.zip). Drop AI art back as your banner background. No uploads, no tracking.">
 <meta property="og:title" content="Avatar Profile Forge">
 <meta property="og:description" content="Avatar → palette → banner → README → AI image prompt pack → AI-art banner. Free, single-file, runs in your browser.">
 <meta property="og:type" content="website">
@@ -101,6 +101,8 @@
   .vibe-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
   .chip { font-family: var(--mono); font-size: .72rem; color: var(--muted); border: 1px solid var(--line); background: #0a0f15; border-radius: 999px; padding: 4px 10px; }
   .chip b { color: var(--text); font-weight: 600; }
+  .chipbtn { border: 1px solid var(--line); background: #0a0f15; color: var(--muted); border-radius: 999px; padding: 4px 10px; font-family: var(--mono); font-size: .72rem; cursor: pointer; }
+  .chipbtn:hover { border-color: var(--primary); color: var(--text); }
   .prompt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 14px; margin-top: 14px; }
   .prompt-item { background: #0a0f15; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }
   .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -199,6 +201,7 @@
       </div>
       <p class="warn" id="contrastWarn" data-i18n="contrastWarn">Low contrast: text or accent may be hard to read on the background.</p>
       <div class="actions">
+        <button class="btn small" id="fixContrast" type="button" data-i18n="btnFixContrast">Auto-fix contrast</button>
         <button class="btn small" id="resetPalette" type="button" data-i18n="btnResetPalette">Re-extract from avatar</button>
         <button class="btn small" id="presetIndigo" type="button" data-i18n="presetIndigo">Preset: Indigo</button>
         <button class="btn small" id="presetMoss" type="button" data-i18n="presetMoss">Preset: Moss</button>
@@ -212,6 +215,8 @@
       </label>
       <label for="bgScrim" style="display:flex;justify-content:space-between"><span data-i18n="lbScrim">Dark scrim</span><span id="scrimVal">55%</span></label>
       <input id="bgScrim" class="range" type="range" min="0" max="85" value="55" step="5">
+      <label for="bgPos" style="display:flex;justify-content:space-between"><span data-i18n="lbBgPos">Horizontal focus</span><span id="bgPosVal">50%</span></label>
+      <input id="bgPos" class="range" type="range" min="0" max="100" value="50" step="5">
       <div class="actions">
         <button class="btn small" id="bgClear" type="button" data-i18n="btnClearBg">Remove background</button>
       </div>
@@ -252,7 +257,9 @@
       <div class="actions">
         <button class="btn small" id="copyReadme" type="button" data-i18n="copyReadme">Copy README</button>
         <button class="btn small" id="dlReadme" type="button" data-i18n="dlReadme">Download README.md</button>
+        <button class="btn small primary" id="dlKit" type="button" data-i18n="dlKit">Download profile kit (.zip)</button>
       </div>
+      <p class="hint" data-i18n="kitHint">Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md</p>
       <ol class="steps">
         <li data-i18n-html="step1">Create a public repository named after your GitHub handle (e.g. <code>username/username</code>).</li>
         <li data-i18n-html="step2">Add <code>banner.png</code> (or <code>banner.svg</code>) and <code>README.md</code> from this tool to the repository root.</li>
@@ -289,12 +296,20 @@
         </select>
       </div>
     </div>
+    <div class="vibe-chips" id="subjectChips">
+      <span class="chip" style="border-style:dashed"><b data-i18n="subjectIdeas">Ideas</b>:</span>
+      <button class="chipbtn" type="button" data-subject-chip="a paper origami owl with amber eyes">a paper origami owl with amber eyes</button>
+      <button class="chipbtn" type="button" data-subject-chip="a red fox in a raincoat">a red fox in a raincoat</button>
+      <button class="chipbtn" type="button" data-subject-chip="a tiny robot gardener watering moss">a tiny robot gardener watering moss</button>
+      <button class="chipbtn" type="button" data-subject-chip="an ink whale swimming through clouds">an ink whale swimming through clouds</button>
+    </div>
     <div class="vibe-chips" id="vibeChips"></div>
     <p class="hint" data-i18n="promptNote">Prompts are in English — image models handle it best. The detected vibe values come from your avatar pixels (brightness, saturation, temperature, contrast, edge detail), measured locally. This page has no vision model, so the subject comes from your words and the palette from your avatar.</p>
     <p class="hint"><a href="examples.html" data-i18n="examplesCta">See real examples generated with a free no-key image API →</a></p>
     <div class="prompt-grid" id="promptGrid"></div>
     <div class="actions">
       <button class="btn small" id="copyAllPrompts" type="button" data-i18n="copyAllPrompts">Copy all prompts</button>
+      <button class="btn small" id="dlPromptsMd" type="button" data-i18n="dlPromptsMd">Download prompts.md</button>
     </div>
   </section>
 
@@ -369,6 +384,12 @@
       lblWarm: "warm", lblCool: "cool", lblBalanced: "balanced", lblVivid: "vivid", lblMuted: "muted",
       lblDark: "dark", lblMid: "mid", lblBright: "bright", lblIntricate: "intricate", lblClean: "clean", lblModerate: "moderate",
       vibeTagAuto: "auto",
+      btnFixContrast: "Auto-fix contrast", contrastFixed: "Contrast fixed ✓", contrastAlready: "Contrast already OK",
+      lbBgPos: "Horizontal focus",
+      dlPromptsMd: "Download prompts.md", dlKit: "Download profile kit (.zip)", kitRendering: "Rendering kit…",
+      kitHint: "Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
+      subjectIdeas: "Ideas", errKit: "Could not build the kit in this browser.",
+
     },
     uk: {
       cta: "Потрібен повний дизайн профілю? → vo1ic.github.io",
@@ -430,6 +451,12 @@
       lblWarm: "тепле", lblCool: "холодне", lblBalanced: "збалансоване", lblVivid: "насичене", lblMuted: "приглушене",
       lblDark: "темне", lblMid: "середнє", lblBright: "світле", lblIntricate: "детальне", lblClean: "чисте", lblModerate: "помірне",
       vibeTagAuto: "авто",
+      btnFixContrast: "Автовиправити контраст", contrastFixed: "Контраст виправлено ✓", contrastAlready: "Контраст уже добрий",
+      lbBgPos: "Горизонтальний фокус",
+      dlPromptsMd: "Завантажити prompts.md", dlKit: "Завантажити набір профілю (.zip)", kitRendering: "Збираю набір…",
+      kitHint: "Набір = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
+      subjectIdeas: "Ідеї", errKit: "Не вдалося зібрати набір у цьому браузері.",
+
     }
   };
 
@@ -440,7 +467,7 @@
   };
   var FIELDS = ["name", "handle", "role", "about", "currently", "stack", "website", "contact"];
   var KEY = "apf_state_v2";
-  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgScrim: 55, vibe: "auto", platform: "universal", pack: null, packText: "" };
+  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "" };
 
   function T(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
 
@@ -612,7 +639,7 @@
         outLangManual: state.outLangManual, bannerFile: $("bannerFile").value,
         colors: { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value },
         paletteColors: state.paletteColors, fields: fields, hasCustom: true,
-        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim
+        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos
       }));
     } catch (e) { /* storage may be disabled */ }
   }
@@ -628,6 +655,7 @@
       if (typeof saved.subject === "string") $("promptSubject").value = saved.subject;
       if (saved.platform === "midjourney" || saved.platform === "sdxl") state.platform = saved.platform;
       if (typeof saved.scrim === "number" && saved.scrim >= 0 && saved.scrim <= 85) state.bgScrim = saved.scrim;
+      if (typeof saved.bgPos === "number" && saved.bgPos >= 0 && saved.bgPos <= 100) state.bgPos = saved.bgPos;
       state.outLangManual = !!saved.outLangManual;
       if (saved.outLang === "uk" || saved.outLang === "en") state.outLang = saved.outLang;
       if (saved.bannerFile === "banner.svg") { state.bannerFile = "banner.svg"; $("bannerFile").value = "banner.svg"; }
@@ -680,6 +708,24 @@
     reader.readAsDataURL(file);
   }
 
+  function cropBackground() {
+    if (!state.bgSource) return false;
+    try {
+      var img = state.bgSource;
+      var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+      var scale = Math.max(1280 / w, 320 / h);
+      var sw = Math.min(w, 1280 / scale), sh = Math.min(h, 320 / scale);
+      var sx = Math.max(0, (w - sw) * (state.bgPos / 100)), sy = Math.max(0, (h - sh) / 2);
+      var canvas = document.createElement("canvas");
+      canvas.width = 1280; canvas.height = 320;
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, 1280, 320);
+      state.bgHref = canvas.toDataURL("image/jpeg", 0.82);
+      var prev = $("bgPreview"); prev.textContent = "";
+      var pimg = document.createElement("img"); pimg.src = state.bgHref; pimg.alt = "AI background"; prev.appendChild(pimg);
+      return true;
+    } catch (err) { return false; }
+  }
+
   function loadBackground(file) {
     if (!file) return;
     if (!/^image\//.test(file.type)) { alert(T("errType")); return; }
@@ -688,20 +734,14 @@
     reader.onload = function (e) {
       var img = new Image();
       img.onload = function () {
-        try {
-          var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
-          var scale = Math.max(1280 / w, 320 / h);
-          var sw = 1280 / scale, sh = 320 / scale, sx = (w - sw) / 2, sy = (h - sh) / 2;
-          var canvas = document.createElement("canvas");
-          canvas.width = 1280; canvas.height = 320;
-          canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, 1280, 320);
-          state.bgHref = canvas.toDataURL("image/jpeg", 0.82);
-          state.template = "art";
-          var prev = $("bgPreview"); prev.textContent = "";
-          var pimg = document.createElement("img"); pimg.src = state.bgHref; pimg.alt = "AI background"; prev.appendChild(pimg);
-          $("bgDrop").classList.add("has-bg");
-          syncTemplateButtons();
-        } catch (err) { alert(T("errRead")); }
+        state.bgSource = img;
+        state.bgPos = 50;
+        $("bgPos").value = "50";
+        $("bgPosVal").textContent = "50%";
+        if (!cropBackground()) { alert(T("errRead")); render(); return; }
+        state.template = "art";
+        $("bgDrop").classList.add("has-bg");
+        syncTemplateButtons();
         render();
       };
       img.onerror = function () { alert(T("errRead")); };
@@ -718,27 +758,114 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 300);
   }
 
+  function renderPngBlob(svg) {
+    return new Promise(function (resolve, reject) {
+      var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var canvas = document.createElement("canvas");
+          canvas.width = 2560; canvas.height = 640;
+          canvas.getContext("2d").drawImage(img, 0, 0, 2560, 640);
+          canvas.toBlob(function (out) {
+            URL.revokeObjectURL(url);
+            if (out) resolve(out); else reject(new Error("toBlob failed"));
+          }, "image/png");
+        } catch (err) { URL.revokeObjectURL(url); reject(err); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("SVG load failed")); };
+      img.src = url;
+    });
+  }
+
   function exportPng(svg) {
-    var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var img = new Image();
-    img.onload = function () {
-      try {
-        var canvas = document.createElement("canvas");
-        canvas.width = 2560; canvas.height = 640;
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, 2560, 640);
-        canvas.toBlob(function (out) {
-          URL.revokeObjectURL(url);
-          if (out) downloadBlob("banner.png", out); else alert(T("errExport"));
-        }, "image/png");
-      } catch (err) {
-        URL.revokeObjectURL(url);
-        alert(T("errExport"));
-      }
-    };
-    img.onerror = function () { URL.revokeObjectURL(url); alert(T("errExport")); };
-    img.src = url;
+    renderPngBlob(svg)
+      .then(function (out) { downloadBlob("banner.png", out); })
+      .catch(function () { alert(T("errExport")); });
+  }
+
+  function bytesOf(data) {
+    if (typeof data === "string") return new TextEncoder().encode(data);
+    return data instanceof Uint8Array ? data : new Uint8Array(data);
+  }
+
+  function sha256Hex(bytes) {
+    if (typeof crypto === "undefined" || !crypto.subtle) return Promise.resolve(null);
+    return crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    }).catch(function () { return null; });
+  }
+
+  function downloadKit() {
+    var btn = $("dlKit");
+    var original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = T("kitRendering");
+    var finish = function () { btn.disabled = false; btn.textContent = original; };
+    renderPngBlob(state.svg).then(function (pngBlob) {
+      return pngBlob.arrayBuffer().then(function (ab) {
+        var pngBytes = new Uint8Array(ab);
+        var pack = state.pack || C.buildPromptPack(readData(), currentRoles(), state.analysis || C.analyzePixels([], 0, 0), {});
+        var profile = readData();
+        var promptsJson = JSON.stringify({
+          generatedBy: "Avatar Profile Forge",
+          profile: { name: profile.name, handle: profile.handle, role: profile.role, about: profile.about, currently: profile.currently, stack: profile.stack, website: profile.website, contact: profile.contact },
+          roles: pack.roles,
+          palette: pack.palette,
+          analysis: pack.analysis,
+          vibe: pack.vibe,
+          platform: pack.platform,
+          subject: pack.subject,
+          prompts: pack.prompts
+        }, null, 2) + "\n";
+        var promptsMd = C.buildPromptsMarkdown(pack);
+        var setup = [
+          "# Avatar Profile Forge — profile kit",
+          "",
+          "Files in this archive:",
+          "- `README.md` — ready GitHub profile README (references your chosen banner file).",
+          "- `banner.png` — 2560×640 PNG banner (safe choice for GitHub).",
+          "- `banner.svg` — vector banner source.",
+          "- `prompts.md` / `prompts.json` — AI image prompt pack (subject, vibe, palette, 4 prompt slots).",
+          "- `CHECKSUMS.txt` — SHA-256 of each file.",
+          "",
+          "## Publish in 3 steps",
+          "1. Create a public GitHub repository named after your GitHub handle (`username/username`).",
+          "2. Upload `README.md`, `banner.png` and `banner.svg` to the repository root.",
+          "3. Commit, then open your GitHub profile.",
+          "",
+          "## Optional AI-art round trip",
+          "1. Paste a prompt from `prompts.md` into Midjourney / Flux / SDXL / DALL·E.",
+          "2. Upload the generated image in Avatar Profile Forge as **AI background**.",
+          "3. Adjust scrim/focus and export the banner + kit again.",
+          ""
+        ].join("\n");
+        var files = [
+          { name: "README.md", data: state.readme },
+          { name: "banner.png", data: pngBytes },
+          { name: "banner.svg", data: state.svg },
+          { name: "prompts.md", data: promptsMd },
+          { name: "prompts.json", data: promptsJson },
+          { name: "SETUP.md", data: setup }
+        ];
+        return Promise.all(files.map(function (f) {
+          return sha256Hex(bytesOf(f.data)).then(function (h) { return { name: f.name, hash: h }; });
+        })).then(function (hashes) {
+          var known = hashes.filter(function (h) { return h.hash; });
+          if (known.length === files.length) {
+            var sums = known.map(function (h) { return h.hash + "  " + h.name; }).join("\n") + "\n";
+            files.push({ name: "CHECKSUMS.txt", data: sums });
+          }
+          var zip = C.buildZip(files);
+          downloadBlob("avatar-profile-kit.zip", new Blob([zip], { type: "application/zip" }));
+        });
+      });
+    }).then(finish).catch(function (err) {
+      finish();
+      alert(T("errKit"));
+      if (typeof console !== "undefined") console.error(err);
+    });
   }
 
   function flashButton(btn, text) {
@@ -811,12 +938,13 @@
     $("reset").addEventListener("click", function () {
       try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       state.avatar = null; state.paletteColors = []; state.outLangManual = false;
-      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgScrim = 55;
+      state.analysis = C.analyzePixels([], 0, 0); state.bgHref = null; state.bgSource = null; state.bgScrim = 55; state.bgPos = 50;
       state.vibe = "auto"; state.platform = "universal"; state.template = "classic";
       FIELDS.forEach(function (id) { $(id).value = ""; });
       $("avatarPreview").textContent = ""; $("avatarFile").value = "";
       $("bgPreview").textContent = ""; $("bgFile").value = ""; $("bgDrop").classList.remove("has-bg");
       $("bgStatus").textContent = T("bgSub"); $("bgScrim").value = "55"; $("scrimVal").textContent = "55%";
+      $("bgPos").value = "50"; $("bgPosVal").textContent = "50%";
       $("promptSubject").value = ""; $("vibeSel").value = "auto"; $("promptPlatform").value = "universal";
       $("outLang").value = state.lang; $("bannerFile").value = "banner.png";
       setRoles(C.PRESETS.indigo);
@@ -857,8 +985,14 @@
       $("scrimVal").textContent = state.bgScrim + "%";
       render();
     });
+    $("bgPos").addEventListener("input", function () {
+      state.bgPos = parseInt($("bgPos").value, 10) || 0;
+      $("bgPosVal").textContent = state.bgPos + "%";
+      if (cropBackground()) render();
+    });
     $("bgClear").addEventListener("click", function () {
-      state.bgHref = null;
+      state.bgHref = null; state.bgSource = null; state.bgPos = 50;
+      $("bgPos").value = "50"; $("bgPosVal").textContent = "50%";
       $("bgFile").value = "";
       $("bgPreview").textContent = "";
       $("bgDrop").classList.remove("has-bg");
@@ -878,6 +1012,23 @@
       if (navigator.clipboard) navigator.clipboard.writeText(state.packText || "").then(done).catch(function () {});
       else done();
     });
+    $("dlPromptsMd").addEventListener("click", function () {
+      if (!state.pack) return;
+      downloadBlob("prompts.md", new Blob([C.buildPromptsMarkdown(state.pack)], { type: "text/markdown" }));
+    });
+    document.querySelectorAll("[data-subject-chip]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        $("promptSubject").value = chip.getAttribute("data-subject-chip");
+        render();
+      });
+    });
+    $("fixContrast").addEventListener("click", function () {
+      var fixed = C.fixContrast(currentRoles());
+      setRoles(fixed);
+      render();
+      flashButton($("fixContrast"), T(fixed.changed ? "contrastFixed" : "contrastAlready"));
+    });
+    $("dlKit").addEventListener("click", downloadKit);
   }
 
   // ---------- init ----------
@@ -895,6 +1046,8 @@
   $("promptPlatform").value = state.platform;
   $("bgScrim").value = String(state.bgScrim);
   $("scrimVal").textContent = state.bgScrim + "%";
+  $("bgPos").value = String(state.bgPos);
+  $("bgPosVal").textContent = state.bgPos + "%";
   syncTemplateButtons();
   applyLanguage(state.lang);
   bind();

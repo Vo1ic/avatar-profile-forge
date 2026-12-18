@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.5.0 — 2026-12-18
+
+"One-click profile kit" release: downloadable ZIP kit, prompt-pack export, contrast auto-fix, background focus, example chips.
+
+### Added
+- **Download profile kit (.zip)** — built entirely in the browser with a dependency-free ZIP writer (store method, UTF-8 names, CRC-32). The kit contains `README.md`, real `banner.png` (2560×640 rendered from the current SVG), `banner.svg`, `prompts.md`, `prompts.json`, `SETUP.md` and `CHECKSUMS.txt` (SHA-256 via WebCrypto; skipped gracefully when unavailable).
+- **Download prompts.md** next to "Copy all prompts" + `prompts.json` metadata in the kit (profile fields, roles, palette, measured avatar analysis, vibe, platform, subject, prompts). New `buildPromptsMarkdown()` in `core.js`.
+- **Auto-fix contrast** button: repairs low-contrast text (≥7:1), primary/accent (≥4.5:1) on dark *and* light backgrounds, keeps primary/accent distinct; reports "fixed" vs "already OK". New `fixContrast()` / `ensureOn()`.
+- **Background horizontal focus slider (0–100%)**: re-crops the uploaded AI background from the stored source image around the chosen focal point; saved with settings.
+- **Subject idea chips** in the prompt pack (origami owl, neon fox, tiny robot gardener, ink whale) for one-click subject examples.
+- **22 Node tests** (4 new): contrast fixing on dark/light, prompt markdown export, CRC-32 test vector, ZIP structure/UTF-8/headers/data.
+- End-to-end verified in headless Chromium: example avatar → background upload → focus 65% → subject chip → contrast fix → kit download; `unzip -t` OK, 7 files, `sha256sum -c CHECKSUMS.txt` all OK.
+
+### Changed
+- Kit button highlighted as primary action in the README/output card; kit contents listed under it.
+- Reset/load/save extended with `bgPos`; prompt/background controls persist in `localStorage` as before.
+
 ## v0.4.0 — 2026-12-18
 
 "Real examples" release: verified free generator, real images, gallery, one-click example avatars.

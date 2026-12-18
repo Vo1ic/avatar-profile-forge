@@ -35,17 +35,23 @@ The AI outputs were dropped back into the app as avatar and **AI background**; t
 - **Deterministic k-means** palette extraction (5 colors, farthest-point init, 12 iterations, luminance sort, near-duplicate merge) and WCAG-tuned roles: background, primary, accent, text.
 - **Avatar vibe metrics** computed from pixels: brightness, saturation, warmth (warm/cool), contrast, and Sobel edge detail.
 - Avatar center-cropped to 256×256 PNG before embedding (smaller SVG, consistent circle crop).
-- Editable palette with color pickers, Indigo/Moss presets, "re-extract from avatar", HEX copy swatches, and a low-contrast warning.
+- Editable palette with color pickers, Indigo/Moss presets, "re-extract from avatar", HEX copy swatches, a low-contrast warning, and **Auto-fix contrast** (text ≥7:1, primary/accent ≥4.5:1 on dark or light backgrounds).
 
 ### Banner
 - **Four templates**: Classic, Split, Minimal, and **AI Art** (full-bleed uploaded artwork + palette-aware dark scrim and left fade).
 - Export `banner.svg` and `banner.png` at **2560×640 (2×)**.
-- Dark scrim slider (0–85%) for AI backgrounds; automatic cover-crop of the uploaded background to 1280×320.
+- Dark scrim slider (0–85%) and **horizontal focus slider** (0–100%) for AI backgrounds; automatic cover-crop of the uploaded background to 1280×320.
 
 ### README
 - `README.md` generator: banner header, headline, intro, "Currently" line, palette-colored tech-stack badges, validated website/Telegram/email/GitHub links, credit.
 - README language: **English** or **Ukrainian**; choose `banner.png` or `banner.svg` in the output.
 - GitHub-ready: Markdown with shields.io badges only where you paste it into GitHub.
+
+### One-click profile kit
+- **Download profile kit (.zip)** — generated fully in the browser (no server) with a small built-in ZIP writer:
+  `README.md`, `banner.png` (2560×640, rendered live from the SVG), `banner.svg`, `prompts.md`, `prompts.json`, `SETUP.md`, and `CHECKSUMS.txt` (SHA-256 checksums via WebCrypto).
+- **Download / copy `prompts.md`** for the AI prompt pack; the kit's `prompts.json` also stores profile fields, roles, palette, measured avatar analysis, vibe, platform and subject.
+- End-to-end tested in headless Chromium: example avatar → AI background → focus slider → subject chip → contrast fix → kit ZIP; `unzip -t` passes and every `sha256sum -c` entry is OK.
 
 ### AI image prompt pack
 A dedicated section builds four ready prompts for generative image models:
@@ -59,14 +65,14 @@ A dedicated section builds four ready prompts for generative image models:
 
 - **Target models:** Universal (Flux / DALL·E / GPT-Image), **Midjourney** (`--ar`, `--style raw`, `--no`), **Stable Diffusion / SDXL** (positive + `Negative prompt` + resolution).
 - **Style vibes:** Moss Workshop, Neon Studio, Archival Terminal, Minimal Editorial, Cosmic Ink — plus a deterministic **Auto** recommendation derived from the measured avatar metrics.
-- **Your subject line** (one line, e.g. "a red fox in a raincoat") is merged with measured palette hexes, vibe style/lighting/texture descriptors, composition and negative prompts. The background prompt deliberately stays character-free.
+- **Subject idea chips** (paper origami owl, red fox in a raincoat, tiny robot gardener, ink whale) or your own subject line are merged with measured palette hexes, vibe style/lighting/texture descriptors, composition and negative prompts. The background prompt deliberately stays character-free.
 - Prompt text is in English (image models handle it best); the UI and README are **English + Ukrainian**.
 - Honest limits: this page has **no vision model** — it measures pixels (palette, warmth, contrast, detail) and uses your words for the subject. Nothing is sent to a server.
 
 ### UX & engineering
 - Live re-render on every input; settings persist in `localStorage` (avatar and AI background are never stored).
 - `core.js` is DOM-free (UMD: browser + Node): color math, palette extraction, pixel analysis, banner SVG builder (4 templates), README builder (EN/UK), prompt pack builder.
-- **18 Node tests**: `node --test test/` (color math, contrast guarantees, deterministic palette extraction, pixel analysis, vibe recommendation, all templates + AI background scrim, README EN/UK + validation, prompt pack syntax for 3 targets, XML/Markdown escaping).
+- **22 Node tests**: `node --test test/` (color math, contrast guarantees + auto-fix, deterministic palette extraction, pixel analysis, vibe recommendation, all templates + AI background scrim/focus, README EN/UK + validation, prompt pack syntax for 3 targets + markdown export, CRC-32 and ZIP writer, XML/Markdown escaping).
 
 ## Use it live
 
@@ -84,7 +90,7 @@ Open **https://vo1ic.github.io/avatar-profile-forge/**.
 # no build step, no dependencies
 python3 -m http.server 8080   # or just open index.html
 
-node --test test/             # 18 tests
+node --test test/             # 22 tests
 # or: npm test
 ```
 
@@ -94,7 +100,7 @@ node --test test/             # 18 tests
 |---|---|
 | `index.html` | app UI, bilingual i18n, browser logic |
 | `core.js` | pure logic: color math, palette, pixel analysis, SVG banners, README, AI prompt pack (UMD) |
-| `test/core.test.js` | 18 Node tests |
+| `test/core.test.js` | 22 Node tests |
 | `examples.html` | gallery of real generated examples (GitHub Pages) |
 | `examples/` | raw AI-generated JPEGs, exact prompts/seeds (`prompts.json`), prompt packs, composited 2560×640 PNG + SVG, README sample |
 | `preview.png` | interface screenshot |

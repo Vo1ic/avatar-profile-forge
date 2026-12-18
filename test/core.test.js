@@ -240,3 +240,75 @@ test("examples: real generated assets and metadata are present", () => {
   }
   assert.ok(fs.existsSync(path.join(dir, "examples.html")));
 });
+
+// ---------- v0.5: contrast fix, prompt markdown, zip ----------
+
+test("fixContrast: repairs low-contrast roles on dark and light backgrounds", () => {
+  const bad = { bg: "#222222", primary: "#333333", accent: "#2b2b2b", text: "#444444", colors: ["#222222"] };
+  const fixed = C.fixContrast(bad);
+  assert.equal(fixed.changed, true);
+  assert.equal(fixed.bg, "#222222");
+  assert.ok(C.contrast(fixed.text, fixed.bg) >= 7, "text >= 7");
+  assert.ok(C.contrast(fixed.primary, fixed.bg) >= 4.5, "primary >= 4.5");
+  assert.ok(C.contrast(fixed.accent, fixed.bg) >= 4.5, "accent >= 4.5");
+  assert.ok(C.hexDistance(fixed.primary, fixed.accent) >= 28, "primary/accent distinct");
+
+  const light = C.fixContrast({ bg: "#f7f7f7", primary: "#f0f0f0", accent: "#eaeaea", text: "#ffffff", colors: [] });
+  assert.ok(C.contrast(light.text, light.bg) >= 7);
+  assert.ok(C.contrast(light.primary, light.bg) >= 4.5);
+  assert.ok(C.contrast(light.accent, light.bg) >= 4.5);
+
+  const good = C.deriveRoles(["#0d1117", "#161b22", "#58a6ff", "#f2cc60", "#e6edf3"]);
+  const same = C.fixContrast(good);
+  assert.equal(same.changed, false);
+});
+
+test("buildPromptsMarkdown: includes vibe, palette, platform and every prompt", () => {
+  const pack = C.buildPromptPack({ name: "A" }, C.PRESETS.moss, C.analyzePixels([], 0, 0), { platform: "sdxl", subject: "a tiny robot gardener" });
+  const md = C.buildPromptsMarkdown(pack);
+  assert.ok(md.startsWith("# AI image prompt pack"));
+  assert.ok(md.includes("**Vibe:** " + pack.vibe));
+  assert.ok(md.includes("Stable Diffusion / SDXL"));
+  assert.ok(md.includes("a tiny robot gardener"));
+  assert.ok(md.includes("## Banner artwork"));
+  assert.ok(md.includes("## Social preview"));
+  for (const p of pack.prompts) assert.ok(md.includes(p.text), "prompt text included: " + p.id);
+  assert.ok(md.includes(pack.palette[0]));
+  assert.equal(pack.palette.length, 5);
+});
+
+test("crc32: known test vector", () => {
+  const bytes = new TextEncoder().encode("123456789");
+  assert.equal(C.crc32(bytes), 0xcbf43926);
+});
+
+test("buildZip: writes store-method zip with valid headers, EOCD, UTF-8 names and data", () => {
+  const files = [
+    { name: "README.md", data: "# Hello\n" },
+    { name: "prompts/привіт.txt", data: new TextEncoder().encode("дані") }
+  ];
+  const zip = C.buildZip(files, new Date(2026, 11, 18, 14, 30, 0));
+  const buf = Buffer.from(zip);
+  assert.equal(buf.subarray(0, 4).toString("binary"), "PK\x03\x04");
+  assert.equal(buf.readUInt32LE(buf.length - 22), 0x06054b50, "EOCD present");
+  assert.equal(buf.readUInt16LE(buf.length - 22 + 10), 2, "2 entries");
+  const cdOffset = buf.readUInt32LE(buf.length - 22 + 16);
+  const cdSize = buf.readUInt32LE(buf.length - 22 + 12);
+  assert.equal(cdOffset + cdSize, buf.length - 22);
+  assert.equal(buf.readUInt32LE(cdOffset), 0x02014b50);
+  // first central header -> name & method
+  const nameLen = buf.readUInt16LE(cdOffset + 28);
+  const first = buf.subarray(cdOffset + 46, cdOffset + 46 + nameLen).toString("utf8");
+  assert.equal(first, "README.md");
+  assert.equal(buf.readUInt16LE(cdOffset + 10), 0, "stored (no compression)");
+  assert.equal(buf.readUInt32LE(cdOffset + 16), C.crc32(new TextEncoder().encode("# Hello\n")));
+  // local header data matches
+  const lNameLen = buf.readUInt16LE(26);
+  assert.equal(buf.readUInt32LE(18), 8);
+  assert.equal(buf.subarray(30 + lNameLen, 30 + lNameLen + 8).toString("utf8"), "# Hello\n");
+  // second entry stores UTF-8 name with flag bit 11
+  const cd2 = cdOffset + 46 + nameLen;
+  assert.equal(buf.readUInt32LE(cd2), 0x02014b50);
+  assert.equal(buf.readUInt16LE(cd2 + 8) & 0x0800, 0x0800, "UTF-8 flag set");
+  assert.equal(buf.subarray(cd2 + 46, cd2 + 46 + buf.readUInt16LE(cd2 + 28)).toString("utf8"), "prompts/привіт.txt");
+});
