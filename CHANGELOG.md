@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.10.0 — 2026-12-18
+
+**Milestone: design & usability overhaul complete.**
+
+This release caps the 0.6.0 → 0.10.0 loop requested after the usability/design feedback. The app is now a compact tabbed workspace with two themes, one-click full demos, shareable links, resolution-selectable exports, a redesigned gallery, and verified mobile/accessibility behavior.
+
+### Added
+- Light/Paper preview screenshot (`preview-light.png`) alongside refreshed Studio preview (`preview.png`).
+- Social/Open Graph metadata (`og:url`, `og:image`, Twitter card) using a real example banner.
+- Static UX contract test (24 tests total): key controls exist, no blocking `alert()`, ARIA tabs, shared gallery theme key.
+- Version labels v0.10.0 in app & gallery footers.
+
+### Verified end-to-end (headless Chromium)
+- Theme toggle persists across reload (`light`), active tab persists (`kit`).
+- Full demo loads real avatar + AI background and updates fields/palette/vibe/subject.
+- Share link (`#cfg=`) restores fields, avatar, background, template, vibe, scrim in a fresh page.
+- Kit ZIP at 1× contains a real 1280×320 `banner.png`, passes `unzip -t` and `sha256sum -c CHECKSUMS.txt`.
+- Mobile 390×844: no horizontal overflow (0px), order Avatar → Preview → Style.
+- 0 uncaught JS errors; 24/24 Node tests pass.
+
+### Full 0.6 → 0.10 summary
+- 0.6.0 — design system refresh: themes, header/nav, thumbnails, contrast badges, toasts.
+- 0.7.0 — usability restructure: two input cards, tabbed output workspace, collapsible details.
+- 0.8.0 — full demos + share links.
+- 0.9.0 — mobile flow, skip link, PNG scale, gallery redesign + shared theme.
+- 0.10.0 — milestone polish, social meta, light preview, UX contract test, final E2E verification.
+
 ## v0.9.0 — 2026-12-18
 
 Accessibility, mobile flow, export control, gallery redesign.

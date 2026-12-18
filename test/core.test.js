@@ -325,3 +325,20 @@ test("share encoding: base64url roundtrip with unicode, invalid returns null", (
   assert.equal(C.decodeShare(C.encodeShare([1, 2, 3])), null, "arrays rejected");
   assert.equal(C.decodeShare(null), null);
 });
+
+test("usability contract: key UX controls exist, no blocking alerts, gallery shares theme", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const id of ["themeToggle", "tabbtn-readme", "tabbtn-prompts", "tabbtn-kit", "dlKit", "dlKit2", "copyShare", "pngScale", "moreDetails", "promptCard", "skip-link"]) {
+    assert.ok(html.includes(id), "missing UX control: " + id);
+  }
+  assert.ok(html.includes('data-demo="workshop"') && html.includes('data-demo="neon"'));
+  assert.ok(!html.includes("alert("), "blocking alert() should be replaced by toasts");
+  assert.ok(html.includes('role="tablist"') && html.includes('role="tabpanel"'));
+  assert.ok(html.includes('data-theme="light"') && html.includes("apf_theme"));
+  const gallery = fs.readFileSync(path.join(root, "examples.html"), "utf8");
+  assert.ok(gallery.includes("apf_theme") && gallery.includes("themeToggle"));
+  assert.ok(gallery.includes("examples/img/avatar-fox.jpg"));
+});
