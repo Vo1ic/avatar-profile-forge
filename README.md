@@ -19,7 +19,7 @@ These were produced on 2026-12-18 with the free, no-key **Pollinations Classic A
 | ![Neon fox](examples/img/avatar-fox.jpg) | ![Neon Studio AI Art banner](examples/img/example-neon-art.jpg) |
 | ![Workshop banner prompt](examples/img/banner-workshop.jpg) | ![Classic banner from palette](examples/img/example-neon-classic.jpg) |
 
-The AI outputs were dropped back into the app as avatar and **AI background**; the banners are real 2560×640 tool exports (PNG + SVG in [`examples/`](examples/), fictional demo profiles). Honest notes: the free model follows short visual banner prompts well, but drifted on one long avatar prompt (asked for a paper origami owl, returned an amber-lit portrait — kept and labelled as such); occasional `503`/`402 Retry-After` happen under the free per-IP limit. Full gallery with prompts: [`examples.html`](examples.html).
+The AI outputs were dropped back into the app as avatar and **AI background**; the banners are real 2560×640 tool exports (PNG + SVG in [`examples/`](examples/), fictional demo profiles). Honest notes: the free model follows short visual banner prompts well, but drifted on one long avatar prompt (asked for a paper origami owl, returned an amber-lit portrait — kept and labelled as such); occasional `503`/`402 Retry-After` happen under the free per-IP limit. Full gallery with prompts: [`examples.html`](examples.html). The gallery also includes an honest **stress test** where the full prompt-pack text was sent verbatim to the free small model: the avatar prompt worked, while two long banner prompts drifted (cosmic figure / abstract blur) — raw outputs kept; shorter curated prompts work better at this tier.
 
 ## The workflow
 

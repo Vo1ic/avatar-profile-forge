@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.1 — 2026-12-18
+
+- Added an honest **stress test** to the examples gallery: the exact full prompt-pack text was sent verbatim to the free Pollinations `sana` model — 1 worked (`pack-avatar-neon.jpg`), 2 drifted (`pack-banner-workshop.jpg` → cosmic figure, `pack-banner-neon.jpg` → abstract blur). Raw outputs kept, including failures; noted that shorter curated prompts work better on the small free model.
+- `examples/prompts.json` now includes `exact_prompt_pack_tests`; gallery `examples.html` and `examples/README.md` updated; examples integrity test covers them.
+
 ## v0.5.0 — 2026-12-18
 
 "One-click profile kit" release: downloadable ZIP kit, prompt-pack export, contrast auto-fix, background focus, example chips.

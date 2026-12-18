@@ -37,3 +37,15 @@ The images are shown as real-world tests of the prompt pack, not as a claim that
 - results are reproducible with the listed endpoint, size, and seed while the free model stays cached/available.
 
 Live gallery: `https://vo1ic.github.io/avatar-profile-forge/examples.html`.
+
+## Stress test: exact prompt-pack text sent verbatim
+
+We also sent the **full prompt-pack text verbatim** (all style/lighting/texture clauses) to the same free `sana` model:
+
+| File | Source | Result |
+|---|---|---|
+| `img/pack-avatar-neon.jpg` | exact `avatar` prompt from `prompt-pack-neon.txt` | Worked — clean neon fox portrait matching palette/composition. |
+| `img/pack-banner-workshop.jpg` | exact `banner` prompt from `prompt-pack-workshop.txt` | Drifted — asked for cozy workshop + origami owl; returned a cosmic elf-queen figure. |
+| `img/pack-banner-neon.jpg` | exact `banner` prompt from `prompt-pack-neon.txt` | Drifted — collapsed into an abstract magenta/cyan blur. |
+
+Takeaway: short curated prompts perform much better on the free small model; full prompt-pack text is more useful for stronger paid models. All three raw outputs are kept (including the failures) in `examples/img/` and in `examples.html`.

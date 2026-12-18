@@ -103,6 +103,33 @@
       </article>
   </div>
 
+
+  <h2>1b · Stress test: the exact prompt-pack text sent verbatim to the free model</h2>
+  <p class="lead">To check our own output honestly, we sent the full prompt-pack text (including every style/lighting/texture clause) to the same free model. Short curated prompts worked well; long structured ones drift on the small free model. Results below are unedited, including the failures.</p>
+  <div class="grid">
+      <article class="card ex-card">
+        <a href="examples/img/pack-avatar-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-avatar-neon.jpg" alt="Exact avatar prompt from prompt-pack-neon.txt" loading="lazy" style="width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px"></a>
+        <h3>Exact avatar prompt from prompt-pack-neon.txt</h3>
+        <p class="meta">768×768 · seed 4242 · source: examples/prompt-pack-neon.txt · <a href="examples/img/pack-avatar-neon.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        <p class="note">Worked: the model produced a clean neon fox portrait matching the requested palette and composition.</p>
+        <details><summary>Exact prompt sent verbatim</summary><pre>Square profile avatar art of a red fox in a raincoat, centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. neon-lit basement studio, chrome and glass surfaces, magenta and cyan rim light, retro-futurist editorial illustration, crisp highlights, subtle bloom. Strict color palette: #200a4a, #4060b2, #bd4425, #64abd2, #c9d5e7. dramatic dual magenta/cyan rim light, deep shadows, glowing accent edges. polished chrome, glass reflections, fine scanline shimmer, clean vector shapes. Restyle of the uploaded avatar as a style reference (low denoise 0.35–0.5), keep pose and likeness recognizable. No text, no watermark.</pre></details>
+      </article>
+      <article class="card ex-card">
+        <a href="examples/img/pack-banner-workshop.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-banner-workshop.jpg" alt="Exact banner prompt from prompt-pack-workshop.txt" loading="lazy" style="width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px"></a>
+        <h3>Exact banner prompt from prompt-pack-workshop.txt</h3>
+        <p class="meta">1280×320 · seed 4242 · source: examples/prompt-pack-workshop.txt · <a href="examples/img/pack-banner-workshop.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        <p class="note">Drifted: asked for a cozy wooden workshop with an origami owl and empty right side; the free model returned a cosmic elf-queen figure. Kept as evidence of prompt-length drift on the free tier.</p>
+        <details><summary>Exact prompt sent verbatim</summary><pre>a paper origami owl with amber eyes, wide panoramic GitHub profile header artwork, ink-wash cosmos illustration, deep indigo nebula, gold leaf constellations, ethereal flowing forms, luminous celestial accents. Main motif on the left third, clean darker negative space on the right for overlaid name text. Strict color palette: #562304, #9e5518, #847265, #c3873e, #fbc35d. soft bioluminescent glow, starlight rims, velvet darkness. sumi ink bleed, gold foil flecks, watercolor grain, layered translucent washes. Crisp edges, high detail, no text, no letters, no watermark.</pre></details>
+      </article>
+      <article class="card ex-card">
+        <a href="examples/img/pack-banner-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-banner-neon.jpg" alt="Exact banner prompt from prompt-pack-neon.txt" loading="lazy" style="width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px"></a>
+        <h3>Exact banner prompt from prompt-pack-neon.txt</h3>
+        <p class="meta">1280×320 · seed 4242 · source: examples/prompt-pack-neon.txt · <a href="examples/img/pack-banner-neon.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        <p class="note">Drifted: the long structured prompt collapsed into an abstract magenta/cyan blur — not usable as a banner. Shorter curated prompts (see banner-neon.jpg above) worked much better.</p>
+        <details><summary>Exact prompt sent verbatim</summary><pre>a red fox in a raincoat, wide panoramic GitHub profile header artwork, neon-lit basement studio, chrome and glass surfaces, magenta and cyan rim light, retro-futurist editorial illustration, crisp highlights, subtle bloom. Main motif on the left third, clean darker negative space on the right for overlaid name text. Strict color palette: #200a4a, #4060b2, #bd4425, #64abd2, #c9d5e7. dramatic dual magenta/cyan rim light, deep shadows, glowing accent edges. polished chrome, glass reflections, fine scanline shimmer, clean vector shapes. Crisp edges, high detail, no text, no letters, no watermark.</pre></details>
+      </article>
+  </div>
+
   <h2>2 · Composited with Avatar Profile Forge (real tool output)</h2>
   <p class="lead">The AI outputs above were dropped back into the app as avatar / AI background and exported as 2560×640 PNG + SVG. Profiles are fictional demos; palettes are extracted from the avatar images by the app.</p>
   <div class="wide">
@@ -136,6 +163,9 @@
     <a href="examples/prompt-pack-neon.txt">prompt pack — Neon Studio</a>
     <a href="examples/example-README.md">generated README.md sample</a>
     <a href="examples/avatar-fox.jpg">avatar-fox.jpg</a>
+    <a href="examples/img/pack-banner-workshop.jpg">pack-banner-workshop.jpg</a>
+    <a href="examples/img/pack-avatar-neon.jpg">pack-avatar-neon.jpg</a>
+    <a href="examples/img/pack-banner-neon.jpg">pack-banner-neon.jpg</a>
     <a href="examples/avatar-amber.jpg">avatar-amber.jpg</a>
     <a href="examples/banner-workshop.jpg">banner-workshop.jpg</a>
     <a href="examples/banner-neon.jpg">banner-neon.jpg</a>
