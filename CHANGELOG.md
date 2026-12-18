@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.9.0 — 2026-12-18
+
+Accessibility, mobile flow, export control, gallery redesign.
+
+### Added
+- **Mobile flow reorder:** on screens ≤900px the layout becomes a single column with `Avatar` → `Preview & export` → `Style & artwork`, so the banner preview is visible right after the avatar instead of below a long form.
+- **PNG resolution selector** in Kit tab: 1280×320 (1×), 2560×640 (2×, default), 3840×960 (3×) — used by PNG download and `banner.png` inside the kit; persisted in `localStorage`.
+- **Skip-to-content link**, accessible landmarks (`id="main"`), focus-visible outlines, tab/tabpanel ARIA already in place; `prefers-reduced-motion` neutralizes animations.
+- Version label in footer; **examples gallery redesigned** to match the app (same brand header, tokens, Studio/Paper theme via shared `apf_theme` key, header theme toggle, responsive cards).
+- `preview.png` refreshed for the new workspace.
+
+### Changed
+- Gallery cards/sections restyled with new tokens and icon brand mark; links to new examples kept.
+- Mobile header hides the hire CTA (still in desktop header) to avoid wrapping; example avatar row allowed to sit side-by-side under its label.
+
 ## v0.8.0 — 2026-12-18
 
 One-click full demos + shareable config links.

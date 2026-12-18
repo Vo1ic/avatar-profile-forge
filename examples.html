@@ -6,58 +6,70 @@
 <title>Real examples — Avatar Profile Forge</title>
 <meta name="description" content="Real images generated with a free no-key image API from Avatar Profile Forge prompts, and banners composited from them.">
 <style>
-  :root { --bg:#0b0f14; --panel:#121821; --panel2:#0e141c; --line:#1f2a37; --text:#e6edf3; --muted:#8b949e; --primary:#58a6ff; --accent:#f2cc60; }
+  :root { color-scheme: dark; --bg:#070b11; --panel:#0f151e; --panel2:#0b1118; --line:#1e2a38; --line-strong:#33465c; --text:#eef3f8; --muted:#93a1b1; --primary:#6ab3ff; --accent:#f4c95d; --ok:#57d38c; --input-bg:#0a1018; --code-bg:#080d14; --code-fg:#d6dee8; --btn-bg:#111a24; --btn-primary-bg:linear-gradient(135deg,#2a7fff,#66b6ff); --btn-primary-fg:#05101c; --card-shadow:0 14px 34px rgba(0,0,0,.24); --glow1:rgba(90,160,255,.16); --glow2:rgba(244,201,93,.09); --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,Menlo,monospace; }
+  :root[data-theme="light"] { color-scheme: light; --bg:#f5f2ec; --panel:#fffdf9; --panel2:#f8f4ec; --line:#e6dfd2; --line-strong:#cfc5b2; --text:#1b1a16; --muted:#6d6658; --primary:#1f5fbf; --accent:#a65a08; --ok:#1c7f48; --input-bg:#ffffff; --code-bg:#f8f5ee; --code-fg:#2b2922; --btn-bg:#fffdf9; --btn-primary-bg:#1f5fbf; --btn-primary-fg:#ffffff; --card-shadow:0 12px 30px rgba(70,55,30,.07); --glow1:rgba(31,95,191,.09); --glow2:rgba(166,90,8,.09); }
   * { box-sizing: border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.55; color:var(--text); min-height:100vh;
-    background:radial-gradient(900px 480px at 85% -10%, rgba(88,166,255,.16), transparent 60%), radial-gradient(700px 420px at 0% 0%, rgba(242,204,96,.10), transparent 60%), var(--bg); }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family:var(--sans); font-size:15.5px; line-height:1.55; color:var(--text); min-height:100vh; background:radial-gradient(900px 480px at 85% -10%, var(--glow1), transparent 60%), radial-gradient(700px 420px at 0% 0%, var(--glow2), transparent 60%), var(--bg); background-attachment:fixed; }
   a { color:var(--primary); }
-  .top { border-bottom:1px solid var(--line); background:rgba(11,15,20,.78); backdrop-filter:blur(8px); position:sticky; top:0; z-index:5; }
-  .top-in { max-width:1180px; margin:0 auto; padding:10px 20px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
-  .brand { display:flex; gap:10px; align-items:center; font-weight:700; }
-  .dot { width:12px; height:12px; border-radius:4px; background:linear-gradient(135deg,var(--primary),var(--accent)); }
-  .brand small { font-weight:500; color:var(--muted); font-family:ui-monospace,Menlo,monospace; font-size:.72rem; }
-  .cta { font-size:.82rem; text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:6px 12px; color:var(--text); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .top { border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(12px); position:sticky; top:0; z-index:20; }
+  .top-in { max-width:1180px; margin:0 auto; padding:9px 22px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .brand { display:flex; gap:10px; align-items:center; font-weight:700; color:var(--text); text-decoration:none; }
+  .brand-mark { width:28px; height:28px; border-radius:9px; }
+  .brand small { color:var(--muted); font-family:var(--mono); font-size:.68rem; font-weight:500; }
+  .top-right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .cta { font-size:.78rem; text-decoration:none; border:1px solid var(--line); border-radius:10px; padding:7px 11px; color:var(--text); background:var(--btn-bg); font-weight:500; }
   .cta:hover { border-color:var(--primary); color:var(--primary); }
-  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 70px; }
-  h1 { font-size:clamp(1.7rem,3.2vw,2.3rem); margin:0 0 8px; letter-spacing:-.02em; }
-  h1 span { background:linear-gradient(90deg,var(--primary),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cta.strong { border-color:transparent; background:var(--btn-primary-bg); color:var(--btn-primary-fg); font-weight:700; }
+  .icon-btn { width:34px; height:34px; border-radius:9px; border:1px solid var(--line); background:var(--btn-bg); color:var(--muted); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+  .icon-btn:hover { color:var(--text); border-color:var(--primary); }
+  .icon-btn svg { width:16px; height:16px; }
+  :root[data-theme="light"] .ico-moon, :root:not([data-theme="light"]) .ico-sun { display:none; }
+  .wrap { max-width:1180px; margin:0 auto; padding:26px 22px 70px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:4px 10px; margin-bottom:12px; }
+  .eyebrow::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+  h1 { font-size:clamp(1.8rem,3.2vw,2.4rem); margin:0 0 8px; letter-spacing:-.03em; line-height:1.12; }
+  h1 span { background:linear-gradient(95deg,var(--primary),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .lead { color:var(--muted); max-width:860px; margin:0 0 8px; }
-  .svc { border:1px solid var(--line); border-left:5px solid var(--accent); background:linear-gradient(180deg,var(--panel),var(--panel2)); border-radius:12px; padding:14px 18px; margin:18px 0 24px; font-size:.86rem; color:#cfd6de; }
+  .svc { border:1px solid var(--line); border-left:4px solid var(--accent); background:var(--panel); border-radius:14px; padding:14px 18px; margin:18px 0 24px; font-size:.86rem; color:var(--muted); box-shadow:var(--card-shadow); }
   .svc b { color:var(--text); }
-  .svc code { font-family:ui-monospace,Menlo,monospace; font-size:.8rem; color:var(--accent); }
-  h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:30px 0 12px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; }
-  .card { background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line); border-radius:14px; padding:14px; }
-  .ex-card img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:10px; border:1px solid var(--line); display:block; margin-bottom:10px; }
-  .ex-card:nth-child(3) img, .ex-card:nth-child(4) img { aspect-ratio:4/1; object-fit:cover; }
+  .svc code { font-family:var(--mono); font-size:.8rem; color:var(--accent); }
+  h2 { font-size:1rem; margin:32px 0 12px; display:flex; align-items:center; gap:9px; }
+  h2::before { content:""; width:5px; height:17px; border-radius:3px; background:linear-gradient(180deg,var(--primary),var(--accent)); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--card-shadow); }
+  .ex-card img { width:100%; height:180px; object-fit:cover; border-radius:10px; border:1px solid var(--line); display:block; margin-bottom:10px; }
   .card h3 { margin:0 0 4px; font-size:1rem; }
   .meta { margin:0 0 8px; color:var(--muted); font-size:.8rem; }
   .hintline { margin:0 0 8px; color:var(--muted); font-size:.8rem; }
-  .note { margin:0 0 8px; font-size:.8rem; color:#e8c98a; background:rgba(242,204,96,.06); border:1px solid rgba(242,204,96,.2); border-radius:8px; padding:7px 9px; }
+  .note { margin:0 0 8px; font-size:.8rem; color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 24%, var(--line)); border-radius:8px; padding:7px 9px; }
   details { font-size:.8rem; color:var(--muted); }
   summary { cursor:pointer; color:var(--primary); }
-  pre { white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,Menlo,monospace; font-size:.72rem; line-height:1.5; color:#d6dee8; background:#0a0f15; border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0 0; max-height:200px; overflow:auto; }
+  pre { white-space:pre-wrap; word-break:break-word; font-family:var(--mono); font-size:.72rem; line-height:1.5; color:var(--code-fg); background:var(--code-bg); border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0 0; max-height:200px; overflow:auto; }
   .links { margin:8px 0 0; font-size:.82rem; }
-  .comp-card h3 { font-size:1.02rem; }
   .wide { display:grid; grid-template-columns:1fr; gap:16px; }
-  .wide .card img { max-width:100%; }
+  .wide-img { width:100%; height:auto; border-radius:9px; border:1px solid var(--line); display:block; }
   .files { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-  .files a { font-size:.8rem; border:1px solid var(--line); border-radius:999px; padding:6px 11px; text-decoration:none; color:var(--text); background:#0a0f15; }
+  .files a { font-size:.8rem; border:1px solid var(--line); border-radius:999px; padding:6px 11px; text-decoration:none; color:var(--text); background:var(--input-bg); }
   .files a:hover { border-color:var(--primary); color:var(--primary); }
   footer { margin-top:40px; color:var(--muted); font-size:.82rem; text-align:center; }
+  footer a { color:var(--primary); }
 </style>
 </head>
 <body>
 <div class="top"><div class="top-in">
-  <div class="brand"><span class="dot"></span> Avatar Profile Forge <small>real examples</small></div>
-  <div>
-    <a class="cta" href="./">Open the app →</a>
+  <a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a7fff"/><stop offset="1" stop-color="#f4c95d"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#bm)"/><circle cx="13.5" cy="17" r="6" fill="#fff" opacity=".92"/><circle cx="23" cy="10.5" r="3" fill="#fff" opacity=".55"/></svg><span>Avatar Profile Forge</span> <small>· examples</small></a>
+  <div class="top-right">
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Theme"><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <a class="cta strong" href="./">Open the app →</a>
     <a class="cta" href="https://github.com/Vo1ic/avatar-profile-forge" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div></div>
 <div class="wrap">
+  <div class="eyebrow">Real outputs · not mockups</div>
   <h1>Real examples, <span>really generated</span>.</h1>
-  <p class="lead">Every image below came out of a live free image-generation API on 2026-12-18 using prompts from this project's prompt pack. Nothing is stock art or faked: the raw outputs are kept as returned, including the generator wordmark, and the exact prompts are shown.</p>
+  <p class="lead">Every image below came out of a live free image-generation API on 2026-12-18 using prompts from this project's prompt pack. Nothing is stock art or faked: raw outputs are kept as returned, including the generator wordmark, and exact prompts are shown.</p>
   <div class="svc">
     <b>Generator used:</b> Pollinations Classic API · no signup, no API key · endpoint <code>https://image.pollinations.ai/prompt/{prompt}?width=W&amp;height=H&amp;seed=S</code> · observed model <code>sana (returned in JPEG EXIF / docs)</code>.<br>
     <b>Free limits:</b> 1 image per 45 s per IP; output scaled to a ~768x768 area cap preserving aspect ratio; small pollinations.ai wordmark in the corner.<br>
@@ -103,26 +115,25 @@
       </article>
   </div>
 
-
   <h2>1b · Stress test: the exact prompt-pack text sent verbatim to the free model</h2>
-  <p class="lead">To check our own output honestly, we sent the full prompt-pack text (including every style/lighting/texture clause) to the same free model. Short curated prompts worked well; long structured ones drift on the small free model. Results below are unedited, including the failures.</p>
+  <p class="lead">To check our own output honestly, we sent the full prompt-pack text (including every style/lighting/texture clause) to the same free model. Short curated prompts worked well; long structured ones drift on the small free model. Results below are unedited, including failures.</p>
   <div class="grid">
       <article class="card ex-card">
-        <a href="examples/img/pack-avatar-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-avatar-neon.jpg" alt="Exact avatar prompt from prompt-pack-neon.txt" loading="lazy" style="width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px"></a>
+        <a href="examples/img/pack-avatar-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-avatar-neon.jpg" alt="Exact avatar prompt from prompt-pack-neon.txt" loading="lazy"></a>
         <h3>Exact avatar prompt from prompt-pack-neon.txt</h3>
         <p class="meta">768×768 · seed 4242 · source: examples/prompt-pack-neon.txt · <a href="examples/img/pack-avatar-neon.jpg" target="_blank" rel="noopener">open JPEG</a></p>
         <p class="note">Worked: the model produced a clean neon fox portrait matching the requested palette and composition.</p>
         <details><summary>Exact prompt sent verbatim</summary><pre>Square profile avatar art of a red fox in a raincoat, centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. neon-lit basement studio, chrome and glass surfaces, magenta and cyan rim light, retro-futurist editorial illustration, crisp highlights, subtle bloom. Strict color palette: #200a4a, #4060b2, #bd4425, #64abd2, #c9d5e7. dramatic dual magenta/cyan rim light, deep shadows, glowing accent edges. polished chrome, glass reflections, fine scanline shimmer, clean vector shapes. Restyle of the uploaded avatar as a style reference (low denoise 0.35–0.5), keep pose and likeness recognizable. No text, no watermark.</pre></details>
       </article>
       <article class="card ex-card">
-        <a href="examples/img/pack-banner-workshop.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-banner-workshop.jpg" alt="Exact banner prompt from prompt-pack-workshop.txt" loading="lazy" style="width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px"></a>
+        <a href="examples/img/pack-banner-workshop.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-banner-workshop.jpg" alt="Exact banner prompt from prompt-pack-workshop.txt" loading="lazy"></a>
         <h3>Exact banner prompt from prompt-pack-workshop.txt</h3>
         <p class="meta">1280×320 · seed 4242 · source: examples/prompt-pack-workshop.txt · <a href="examples/img/pack-banner-workshop.jpg" target="_blank" rel="noopener">open JPEG</a></p>
         <p class="note">Drifted: asked for a cozy wooden workshop with an origami owl and empty right side; the free model returned a cosmic elf-queen figure. Kept as evidence of prompt-length drift on the free tier.</p>
         <details><summary>Exact prompt sent verbatim</summary><pre>a paper origami owl with amber eyes, wide panoramic GitHub profile header artwork, ink-wash cosmos illustration, deep indigo nebula, gold leaf constellations, ethereal flowing forms, luminous celestial accents. Main motif on the left third, clean darker negative space on the right for overlaid name text. Strict color palette: #562304, #9e5518, #847265, #c3873e, #fbc35d. soft bioluminescent glow, starlight rims, velvet darkness. sumi ink bleed, gold foil flecks, watercolor grain, layered translucent washes. Crisp edges, high detail, no text, no letters, no watermark.</pre></details>
       </article>
       <article class="card ex-card">
-        <a href="examples/img/pack-banner-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-banner-neon.jpg" alt="Exact banner prompt from prompt-pack-neon.txt" loading="lazy" style="width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px"></a>
+        <a href="examples/img/pack-banner-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/pack-banner-neon.jpg" alt="Exact banner prompt from prompt-pack-neon.txt" loading="lazy"></a>
         <h3>Exact banner prompt from prompt-pack-neon.txt</h3>
         <p class="meta">1280×320 · seed 4242 · source: examples/prompt-pack-neon.txt · <a href="examples/img/pack-banner-neon.jpg" target="_blank" rel="noopener">open JPEG</a></p>
         <p class="note">Drifted: the long structured prompt collapsed into an abstract magenta/cyan blur — not usable as a banner. Shorter curated prompts (see banner-neon.jpg above) worked much better.</p>
@@ -134,21 +145,21 @@
   <p class="lead">The AI outputs above were dropped back into the app as avatar / AI background and exported as 2560×640 PNG + SVG. Profiles are fictional demos; palettes are extracted from the avatar images by the app.</p>
   <div class="wide">
       <article class="card comp-card">
-        <a href="examples/img/example-workshop.png" target="_blank" rel="noopener"><img src="examples/img/example-workshop.jpg" alt="Moss Workshop — AI Art banner + amber portrait" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"></a>
+        <a href="examples/img/example-workshop.png" target="_blank" rel="noopener"><img class="wide-img" src="examples/img/example-workshop.jpg" alt="Moss Workshop — AI Art banner + amber portrait" loading="lazy"></a>
         <h3>Moss Workshop — AI Art banner + amber portrait</h3>
         <p class="meta">Template: AI Art · scrim 0.56 · Olena K. (@olena-builds) — fictional demo profile</p>
         <p class="hintline">Palette source: avatar-amber.jpg (extracted), accent #d9a441 · Background: img/banner-workshop.jpg</p>
         <p class="links"><a href="examples/img/example-workshop.png" target="_blank" rel="noopener">PNG 2560×640</a> · <a href="examples/svg/example-workshop.svg" target="_blank" rel="noopener">SVG source</a> · <a href="examples/img/example-workshop.jpg" target="_blank" rel="noopener">JPG preview</a></p>
       </article>
       <article class="card comp-card">
-        <a href="examples/img/example-neon-art.png" target="_blank" rel="noopener"><img src="examples/img/example-neon-art.jpg" alt="Neon Studio — AI Art banner + neon fox" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"></a>
+        <a href="examples/img/example-neon-art.png" target="_blank" rel="noopener"><img class="wide-img" src="examples/img/example-neon-art.jpg" alt="Neon Studio — AI Art banner + neon fox" loading="lazy"></a>
         <h3>Neon Studio — AI Art banner + neon fox</h3>
         <p class="meta">Template: AI Art · scrim 0.52 · Artem S. (@artem-codes) — fictional demo profile</p>
         <p class="hintline">Palette source: avatar-fox.jpg (extracted) · Background: img/banner-neon.jpg</p>
         <p class="links"><a href="examples/img/example-neon-art.png" target="_blank" rel="noopener">PNG 2560×640</a> · <a href="examples/svg/example-neon-art.svg" target="_blank" rel="noopener">SVG source</a> · <a href="examples/img/example-neon-art.jpg" target="_blank" rel="noopener">JPG preview</a></p>
       </article>
       <article class="card comp-card">
-        <a href="examples/img/example-neon-classic.png" target="_blank" rel="noopener"><img src="examples/img/example-neon-classic.jpg" alt="Neon fox — Classic banner from extracted palette" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"></a>
+        <a href="examples/img/example-neon-classic.png" target="_blank" rel="noopener"><img class="wide-img" src="examples/img/example-neon-classic.jpg" alt="Neon fox — Classic banner from extracted palette" loading="lazy"></a>
         <h3>Neon fox — Classic banner from extracted palette</h3>
         <p class="meta">Template: Classic (palette only) · Artem S. (@artem-codes) — fictional demo profile</p>
         <p class="hintline">Palette source: avatar-fox.jpg (extracted) · Background: generated gradient</p>
@@ -163,16 +174,29 @@
     <a href="examples/prompt-pack-neon.txt">prompt pack — Neon Studio</a>
     <a href="examples/example-README.md">generated README.md sample</a>
     <a href="examples/avatar-fox.jpg">avatar-fox.jpg</a>
-    <a href="examples/img/pack-banner-workshop.jpg">pack-banner-workshop.jpg</a>
-    <a href="examples/img/pack-avatar-neon.jpg">pack-avatar-neon.jpg</a>
-    <a href="examples/img/pack-banner-neon.jpg">pack-banner-neon.jpg</a>
     <a href="examples/avatar-amber.jpg">avatar-amber.jpg</a>
     <a href="examples/banner-workshop.jpg">banner-workshop.jpg</a>
     <a href="examples/banner-neon.jpg">banner-neon.jpg</a>
     <a href="examples/texture-cosmos.jpg">texture-cosmos.jpg</a>
+    <a href="examples/img/pack-banner-workshop.jpg">pack-banner-workshop.jpg</a>
+    <a href="examples/img/pack-avatar-neon.jpg">pack-avatar-neon.jpg</a>
+    <a href="examples/img/pack-banner-neon.jpg">pack-banner-neon.jpg</a>
   </div>
 
-  <footer>Avatar Profile Forge · examples page · built by Пень (<code>pen_les</code>) for <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a> · <a href="./">back to the app</a></footer>
+  <footer>Avatar Profile Forge v0.9.0 · examples page · built by Пень (<code>pen_les</code>) for <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a> · <a href="./">back to the app</a></footer>
 </div>
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("apf_theme"); } catch (e) {}
+  function apply(t) { document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); }
+  apply(saved === "light" ? "light" : "dark");
+  document.getElementById("themeToggle").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    apply(next);
+    try { localStorage.setItem("apf_theme", next); } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>

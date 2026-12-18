@@ -75,6 +75,8 @@
   .top a.cta.strong { border-color: transparent; background: var(--btn-primary-bg); color: var(--btn-primary-fg); font-weight: 700; }
   @media (max-width: 720px) { .top a.cta.hire { display: none; } .brand small { display: none; } }
 
+  .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--panel); color: var(--text); border: 1px solid var(--primary); border-radius: 10px; padding: 8px 12px; font-size: .84rem; text-decoration: none; }
+  .skip-link:focus { left: 12px; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 22px 80px; }
   .hero { max-width: 900px; margin-bottom: 22px; }
   .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 10px; margin-bottom: 12px; }
@@ -200,6 +202,13 @@
   .toast.error { border-color: var(--danger); }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toast { animation: none; } * { transition: none !important; } }
+  @media (max-width: 900px) {
+    .layout { display: flex; flex-direction: column; gap: 16px; }
+    .col-left { display: contents; }
+    #card-avatar { order: 1; }
+    #card-output { order: 2; }
+    #card-style { order: 3; }
+  }
   @media (max-width: 640px) {
     .wrap { padding: 18px 14px 64px; }
     .top-in { padding: 8px 14px; }
@@ -210,6 +219,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
 
 <div class="top">
   <div class="top-in">
@@ -239,7 +249,7 @@
   </div>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="main">
   <div class="hero">
     <div class="eyebrow" data-i18n="heroEyebrow">Free · runs in your browser · no uploads · MIT</div>
     <h1 data-i18n-html="heroTitle">Your avatar is a <span>palette, banner and README</span>.</h1>
@@ -457,6 +467,16 @@
       <div class="file-chips">
         <code>README.md</code><code>banner.png</code><code>banner.svg</code><code>prompts.md</code><code>prompts.json</code><code>SETUP.md</code><code>CHECKSUMS.txt</code>
       </div>
+      <div class="inline-controls" style="margin-top:12px;max-width:280px">
+        <div>
+          <label for="pngScale" data-i18n="lbPngScale">PNG resolution (download &amp; kit)</label>
+          <select id="pngScale">
+            <option value="1">1280×320 (1×)</option>
+            <option value="2" selected>2560×640 (2×)</option>
+            <option value="3">3840×960 (3×)</option>
+          </select>
+        </div>
+      </div>
       <div class="actions">
         <button class="btn primary" id="dlKit2" type="button" data-i18n="dlKit">Download profile kit (.zip)</button>
       </div>
@@ -472,6 +492,7 @@
   </div>
 
   <p class="foot" data-i18n-html="foot">Avatar Profile Forge — free, open source (MIT). Built by Пень (<code>pen_les</code>) · for a full avatar-led profile design visit <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a>.</p>
+<p style="text-align:center;margin:6px 0 0;font-family:var(--mono);font-size:.68rem;color:var(--muted)">v0.9.0</p>
 </div>
 
 <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
@@ -555,6 +576,7 @@
       kitHint: "Kit = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
       subjectIdeas: "Ideas", errKit: "Could not build the kit in this browser.",
       tabReadme: "README.md", tabPrompts: "AI prompts", tabKit: "Kit & export",
+      skipLink: "Skip to content", lbPngScale: "PNG resolution (download & kit)",
       demoLabel: "Full demos:", demoWorkshop: "Moss Workshop", demoNeon: "Neon Studio", demoLoaded: "Demo loaded — avatar, AI background, palette & prompts updated",
       shareBtn: "Copy share link", shareCopied: "Share link copied ✓", shareError: "Could not copy the link",
 
@@ -633,6 +655,7 @@
       kitHint: "Набір = README.md, banner.png, banner.svg, prompts.md, prompts.json, CHECKSUMS.txt, SETUP.md",
       subjectIdeas: "Ідеї", errKit: "Не вдалося зібрати набір у цьому браузері.",
       tabReadme: "README.md", tabPrompts: "AI-промпти", tabKit: "Набір",
+      skipLink: "Перейти до вмісту", lbPngScale: "Роздільність PNG (завантаження й набір)",
       demoLabel: "Повні демо:", demoWorkshop: "Мохова майстерня", demoNeon: "Неонова студія", demoLoaded: "Демо завантажено — аватар, AI-фон, палітра й промпти оновлено",
       shareBtn: "Копіювати посилання", shareCopied: "Посилання скопійовано ✓", shareError: "Не вдалося скопіювати посилання",
 
@@ -649,7 +672,7 @@
   };
   var FIELDS = ["name", "handle", "role", "about", "currently", "stack", "website", "contact"];
   var KEY = "apf_state_v2";
-  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, avatarSrc: null, bgSrcUrl: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "" };
+  var state = { lang: "en", template: "classic", avatar: null, paletteColors: [], roles: null, outLang: "en", bannerFile: "banner.png", outLangManual: false, svg: "", readme: "", analysis: null, bgHref: null, bgSource: null, avatarSrc: null, bgSrcUrl: null, bgScrim: 55, bgPos: 50, vibe: "auto", platform: "universal", pack: null, packText: "", pngScale: 2 };
 
   function T(k) { return (I18N[state.lang] || I18N.en)[k] || k; }
 
@@ -865,7 +888,7 @@
         outLangManual: state.outLangManual, bannerFile: $("bannerFile").value,
         colors: { bg: $("cBg").value, primary: $("cPr").value, accent: $("cAc").value, text: $("cTx").value },
         paletteColors: state.paletteColors, fields: fields, hasCustom: true,
-        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos
+        vibe: state.vibe, platform: $("promptPlatform").value, subject: $("promptSubject").value, scrim: state.bgScrim, bgPos: state.bgPos, pngScale: state.pngScale
       }));
     } catch (e) { /* storage may be disabled */ }
   }
@@ -882,6 +905,7 @@
       if (saved.platform === "midjourney" || saved.platform === "sdxl") state.platform = saved.platform;
       if (typeof saved.scrim === "number" && saved.scrim >= 0 && saved.scrim <= 85) state.bgScrim = saved.scrim;
       if (typeof saved.bgPos === "number" && saved.bgPos >= 0 && saved.bgPos <= 100) state.bgPos = saved.bgPos;
+      if (saved.pngScale === 1 || saved.pngScale === 2 || saved.pngScale === 3) state.pngScale = saved.pngScale;
       state.outLangManual = !!saved.outLangManual;
       if (saved.outLang === "uk" || saved.outLang === "en") state.outLang = saved.outLang;
       if (saved.bannerFile === "banner.svg") { state.bannerFile = "banner.svg"; $("bannerFile").value = "banner.svg"; }
@@ -992,7 +1016,8 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 300);
   }
 
-  function renderPngBlob(svg) {
+  function renderPngBlob(svg, scale) {
+    var s = scale === 1 || scale === 3 ? scale : 2;
     return new Promise(function (resolve, reject) {
       var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
       var url = URL.createObjectURL(blob);
@@ -1000,8 +1025,8 @@
       img.onload = function () {
         try {
           var canvas = document.createElement("canvas");
-          canvas.width = 2560; canvas.height = 640;
-          canvas.getContext("2d").drawImage(img, 0, 0, 2560, 640);
+          canvas.width = 1280 * s; canvas.height = 320 * s;
+          canvas.getContext("2d").drawImage(img, 0, 0, 1280 * s, 320 * s);
           canvas.toBlob(function (out) {
             URL.revokeObjectURL(url);
             if (out) resolve(out); else reject(new Error("toBlob failed"));
@@ -1014,7 +1039,7 @@
   }
 
   function exportPng(svg) {
-    renderPngBlob(svg)
+    renderPngBlob(svg, state.pngScale)
       .then(function (out) { downloadBlob("banner.png", out); })
       .catch(function () { showToast(T("errExport"), "error"); });
   }
@@ -1036,7 +1061,7 @@
     var originals = btns.map(function (b) { return b.textContent; });
     btns.forEach(function (b) { b.disabled = true; b.textContent = T("kitRendering"); });
     var finish = function () { btns.forEach(function (b, i) { b.disabled = false; b.textContent = originals[i]; }); };
-    renderPngBlob(state.svg).then(function (pngBlob) {
+    renderPngBlob(state.svg, state.pngScale).then(function (pngBlob) {
       return pngBlob.arrayBuffer().then(function (ab) {
         var pngBytes = new Uint8Array(ab);
         var pack = state.pack || C.buildPromptPack(readData(), currentRoles(), state.analysis || C.analyzePixels([], 0, 0), {});
@@ -1312,6 +1337,7 @@
       $("bgStatus").textContent = T("bgSub"); $("bgScrim").value = "55"; $("scrimVal").textContent = "55%";
       $("bgPos").value = "50"; $("bgPosVal").textContent = "50%";
       $("promptSubject").value = ""; $("vibeSel").value = "auto"; $("promptPlatform").value = "universal";
+      state.pngScale = 2; $("pngScale").value = "2";
       $("outLang").value = state.lang; $("bannerFile").value = "banner.png";
       setRoles(C.PRESETS.indigo);
       syncTemplateButtons();
@@ -1419,6 +1445,11 @@
       b.addEventListener("click", function () { applyDemo(b.getAttribute("data-demo")); });
     });
     $("copyShare").addEventListener("click", copyShareLink);
+    $("pngScale").addEventListener("change", function () {
+      var v = parseInt($("pngScale").value, 10);
+      state.pngScale = v === 1 || v === 3 ? v : 2;
+      render();
+    });
     $("themeToggle").addEventListener("click", function () {
       var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       applyTheme(next, true);
@@ -1440,6 +1471,7 @@
   $("bannerFile").value = state.bannerFile;
   $("vibeSel").value = state.vibe;
   $("promptPlatform").value = state.platform;
+  $("pngScale").value = String(state.pngScale);
   $("bgScrim").value = String(state.bgScrim);
   $("scrimVal").textContent = state.bgScrim + "%";
   $("bgPos").value = String(state.bgPos);
