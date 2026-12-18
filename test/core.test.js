@@ -218,3 +218,25 @@ test("buildSvg: art template embeds background and respects scrim", () => {
   const clamped = C.buildSvg({ name: "Jane" }, roles, "art", null, { bgHref: bg, scrim: 5 });
   assert.ok(clamped.includes('opacity="0.9"'), "scrim clamped to 0.9");
 });
+
+test("examples: real generated assets and metadata are present", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = path.join(__dirname, "..");
+  const meta = JSON.parse(fs.readFileSync(path.join(dir, "examples", "prompts.json"), "utf8"));
+  assert.ok(meta.images.length >= 5);
+  assert.match(meta.service.name, /Pollinations/);
+  assert.match(meta.service.auth, /none/i);
+  for (const im of meta.images) {
+    const p = path.join(dir, "examples", im.file);
+    assert.ok(fs.existsSync(p), "missing " + im.file);
+    assert.ok(fs.statSync(p).size > 10000, "too small: " + im.file);
+    assert.ok(im.prompt.length > 60);
+    assert.ok(im.width > 0 && im.height > 0 && im.seed > 0);
+  }
+  assert.ok(meta.composites.length >= 3);
+  for (const c of meta.composites) {
+    for (const f of [c.file, c.svg]) assert.ok(fs.existsSync(path.join(dir, "examples", f)), "missing " + f);
+  }
+  assert.ok(fs.existsSync(path.join(dir, "examples.html")));
+});

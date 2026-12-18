@@ -1,6 +1,6 @@
 {
   "name": "avatar-profile-forge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Turn your avatar into a matching GitHub profile: palette, SVG/PNG banner, and ready README.",
   "license": "MIT",

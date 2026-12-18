@@ -1,0 +1,83 @@
+{
+  "generated": "2026-12-18",
+  "service": {
+    "name": "Pollinations Classic API",
+    "endpoint": "https://image.pollinations.ai/prompt/{prompt}?width=W&height=H&seed=S",
+    "auth": "none (no signup, no API key)",
+    "observed_model": "sana (returned in JPEG EXIF / docs)",
+    "free_limits": "1 image per 45 s per IP; output scaled to a ~768x768 area cap preserving aspect ratio; small pollinations.ai wordmark in the corner",
+    "reliability_notes": "Best-effort and rate-limited: we saw HTTP 503 then HTTP 402 with Retry-After before successful 200s. Results do not always follow the prompt literally; avatar-amber.jpg was requested as an origami owl but returned an amber-lit portrait, kept and labelled honestly. The 1280x320 banner request was served at full 1280x320."
+  },
+  "images": [
+    {
+      "file": "img/avatar-amber.jpg",
+      "width": 768,
+      "height": 768,
+      "seed": 4242,
+      "prompt": "Square profile avatar art of a paper origami owl with amber eyes, centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. cozy herbarium workshop illustration, hand-inked maps and wooden shelves, warm amber oil lamps, storybook gouache, soft paper grain. Strict color palette: #1C2A1A, #3E5A32, #D9A441, #E8DCC0, #7B5B3A. warm amber rim light, soft window glow. brushed wood, moss, parchment grain, hand-drawn linework. No text, no watermark.",
+      "note": "Real output from the free model: asked for an origami owl, got an amber-lit portrait. Kept as a real example and used as the demo avatar for the Moss Workshop banner."
+    },
+    {
+      "file": "img/avatar-fox.jpg",
+      "width": 768,
+      "height": 768,
+      "seed": 4242,
+      "prompt": "Square profile avatar art of a red fox in a raincoat, centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. neon-lit basement studio, chrome and glass surfaces, magenta and cyan rim light, retro-futurist editorial illustration, crisp highlights, subtle bloom. Strict color palette: #12001F, #FF2DAA, #00E5FF, #FFE94A, #F5F5F5. dramatic dual magenta and cyan rim light, deep shadows, glowing accent edges. polished chrome, glass reflections, clean vector shapes. No text, no watermark."
+    },
+    {
+      "file": "img/banner-workshop.jpg",
+      "width": 1280,
+      "height": 320,
+      "seed": 2026,
+      "prompt": "wide panoramic banner illustration, cozy wooden workshop at night, warm amber oil lamps, shelves with moss and glass jars, a paper origami owl on the left, dark wooden wall on the right, storybook gouache illustration, hand-drawn linework, muted moss green and amber palette, no text, no letters, no watermark"
+    },
+    {
+      "file": "img/banner-neon.jpg",
+      "width": 1280,
+      "height": 320,
+      "seed": 2026,
+      "prompt": "wide panoramic banner illustration, neon-lit basement studio at night, magenta and cyan glow, a red fox in a raincoat standing on the left side, dark empty space on the right side, retro-futurist editorial illustration, crisp highlights, clean shapes, no text, no letters, no watermark"
+    },
+    {
+      "file": "img/texture-cosmos.jpg",
+      "width": 768,
+      "height": 768,
+      "seed": 4242,
+      "prompt": "Seamless abstract background texture, no characters, no text, calm low-contrast field with subtle repeating motifs. ink-wash cosmos illustration, deep indigo nebula, gold leaf constellations, ethereal flowing forms, luminous celestial accents. Strict limited color palette: #0B1226, #2A2F6B, #6C7BFF, #D9A441, #F2E8C9. soft bioluminescent glow, starlight rims, velvet darkness. sumi ink bleed, gold foil flecks, watercolor grain, layered translucent washes. Even composition that tiles cleanly and leaves room for overlaid text."
+    }
+  ],
+  "composites": [
+    {
+      "file": "img/example-workshop.png",
+      "svg": "svg/example-workshop.svg",
+      "template": "AI Art",
+      "scrim": 0.56,
+      "avatar": "img/avatar-amber.jpg",
+      "background": "img/banner-workshop.jpg",
+      "palette_source": "avatar-amber.jpg (extracted), accent #d9a441",
+      "profile": "Olena K. (@olena-builds) — fictional demo profile",
+      "size": "2560x640 PNG (2x)"
+    },
+    {
+      "file": "img/example-neon-art.png",
+      "svg": "svg/example-neon-art.svg",
+      "template": "AI Art",
+      "scrim": 0.52,
+      "avatar": "img/avatar-fox.jpg",
+      "background": "img/banner-neon.jpg",
+      "palette_source": "avatar-fox.jpg (extracted)",
+      "profile": "Artem S. (@artem-codes) — fictional demo profile",
+      "size": "2560x640 PNG (2x)"
+    },
+    {
+      "file": "img/example-neon-classic.png",
+      "svg": "svg/example-neon-classic.svg",
+      "template": "Classic (palette only)",
+      "scrim": null,
+      "avatar": "img/avatar-fox.jpg",
+      "palette_source": "avatar-fox.jpg (extracted)",
+      "profile": "Artem S. (@artem-codes) — fictional demo profile",
+      "size": "2560x640 PNG (2x)"
+    }
+  ]
+}

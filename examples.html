@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real examples — Avatar Profile Forge</title>
+<meta name="description" content="Real images generated with a free no-key image API from Avatar Profile Forge prompts, and banners composited from them.">
+<style>
+  :root { --bg:#0b0f14; --panel:#121821; --panel2:#0e141c; --line:#1f2a37; --text:#e6edf3; --muted:#8b949e; --primary:#58a6ff; --accent:#f2cc60; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.55; color:var(--text); min-height:100vh;
+    background:radial-gradient(900px 480px at 85% -10%, rgba(88,166,255,.16), transparent 60%), radial-gradient(700px 420px at 0% 0%, rgba(242,204,96,.10), transparent 60%), var(--bg); }
+  a { color:var(--primary); }
+  .top { border-bottom:1px solid var(--line); background:rgba(11,15,20,.78); backdrop-filter:blur(8px); position:sticky; top:0; z-index:5; }
+  .top-in { max-width:1180px; margin:0 auto; padding:10px 20px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .brand { display:flex; gap:10px; align-items:center; font-weight:700; }
+  .dot { width:12px; height:12px; border-radius:4px; background:linear-gradient(135deg,var(--primary),var(--accent)); }
+  .brand small { font-weight:500; color:var(--muted); font-family:ui-monospace,Menlo,monospace; font-size:.72rem; }
+  .cta { font-size:.82rem; text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:6px 12px; color:var(--text); }
+  .cta:hover { border-color:var(--primary); color:var(--primary); }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 70px; }
+  h1 { font-size:clamp(1.7rem,3.2vw,2.3rem); margin:0 0 8px; letter-spacing:-.02em; }
+  h1 span { background:linear-gradient(90deg,var(--primary),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { color:var(--muted); max-width:860px; margin:0 0 8px; }
+  .svc { border:1px solid var(--line); border-left:5px solid var(--accent); background:linear-gradient(180deg,var(--panel),var(--panel2)); border-radius:12px; padding:14px 18px; margin:18px 0 24px; font-size:.86rem; color:#cfd6de; }
+  .svc b { color:var(--text); }
+  .svc code { font-family:ui-monospace,Menlo,monospace; font-size:.8rem; color:var(--accent); }
+  h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:30px 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; }
+  .card { background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .ex-card img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:10px; border:1px solid var(--line); display:block; margin-bottom:10px; }
+  .ex-card:nth-child(3) img, .ex-card:nth-child(4) img { aspect-ratio:4/1; object-fit:cover; }
+  .card h3 { margin:0 0 4px; font-size:1rem; }
+  .meta { margin:0 0 8px; color:var(--muted); font-size:.8rem; }
+  .hintline { margin:0 0 8px; color:var(--muted); font-size:.8rem; }
+  .note { margin:0 0 8px; font-size:.8rem; color:#e8c98a; background:rgba(242,204,96,.06); border:1px solid rgba(242,204,96,.2); border-radius:8px; padding:7px 9px; }
+  details { font-size:.8rem; color:var(--muted); }
+  summary { cursor:pointer; color:var(--primary); }
+  pre { white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,Menlo,monospace; font-size:.72rem; line-height:1.5; color:#d6dee8; background:#0a0f15; border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0 0; max-height:200px; overflow:auto; }
+  .links { margin:8px 0 0; font-size:.82rem; }
+  .comp-card h3 { font-size:1.02rem; }
+  .wide { display:grid; grid-template-columns:1fr; gap:16px; }
+  .wide .card img { max-width:100%; }
+  .files { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .files a { font-size:.8rem; border:1px solid var(--line); border-radius:999px; padding:6px 11px; text-decoration:none; color:var(--text); background:#0a0f15; }
+  .files a:hover { border-color:var(--primary); color:var(--primary); }
+  footer { margin-top:40px; color:var(--muted); font-size:.82rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><span class="dot"></span> Avatar Profile Forge <small>real examples</small></div>
+  <div>
+    <a class="cta" href="./">Open the app →</a>
+    <a class="cta" href="https://github.com/Vo1ic/avatar-profile-forge" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div></div>
+<div class="wrap">
+  <h1>Real examples, <span>really generated</span>.</h1>
+  <p class="lead">Every image below came out of a live free image-generation API on 2026-12-18 using prompts from this project's prompt pack. Nothing is stock art or faked: the raw outputs are kept as returned, including the generator wordmark, and the exact prompts are shown.</p>
+  <div class="svc">
+    <b>Generator used:</b> Pollinations Classic API · no signup, no API key · endpoint <code>https://image.pollinations.ai/prompt/{prompt}?width=W&amp;height=H&amp;seed=S</code> · observed model <code>sana (returned in JPEG EXIF / docs)</code>.<br>
+    <b>Free limits:</b> 1 image per 45 s per IP; output scaled to a ~768x768 area cap preserving aspect ratio; small pollinations.ai wordmark in the corner.<br>
+    <b>Honest notes:</b> Best-effort and rate-limited: we saw HTTP 503 then HTTP 402 with Retry-After before successful 200s. Results do not always follow the prompt literally; avatar-amber.jpg was requested as an origami owl but returned an amber-lit portrait, kept and labelled honestly. The 1280x320 banner request was served at full 1280x320.
+  </div>
+
+  <h2>1 · Generated from the prompt pack</h2>
+  <div class="grid">
+      <article class="card ex-card">
+        <a href="examples/img/avatar-amber.jpg" target="_blank" rel="noopener"><img src="examples/img/avatar-amber.jpg" alt="Amber portrait · avatar prompt (1:1)" loading="lazy"></a>
+        <h3>Amber portrait · avatar prompt (1:1)</h3>
+        <p class="meta">768×768 · seed 4242 · <a href="examples/img/avatar-amber.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        <p class="note">Real output from the free model: asked for an origami owl, got an amber-lit portrait. Kept as a real example and used as the demo avatar for the Moss Workshop banner.</p>
+        <details><summary>Exact prompt sent</summary><pre>Square profile avatar art of a paper origami owl with amber eyes, centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. cozy herbarium workshop illustration, hand-inked maps and wooden shelves, warm amber oil lamps, storybook gouache, soft paper grain. Strict color palette: #1C2A1A, #3E5A32, #D9A441, #E8DCC0, #7B5B3A. warm amber rim light, soft window glow. brushed wood, moss, parchment grain, hand-drawn linework. No text, no watermark.</pre></details>
+      </article>
+      <article class="card ex-card">
+        <a href="examples/img/avatar-fox.jpg" target="_blank" rel="noopener"><img src="examples/img/avatar-fox.jpg" alt="Neon fox · avatar prompt (1:1)" loading="lazy"></a>
+        <h3>Neon fox · avatar prompt (1:1)</h3>
+        <p class="meta">768×768 · seed 4242 · <a href="examples/img/avatar-fox.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        
+        <details><summary>Exact prompt sent</summary><pre>Square profile avatar art of a red fox in a raincoat, centered head-and-shoulders composition inside a circular crop, clean readable silhouette, simplified two-tone background. neon-lit basement studio, chrome and glass surfaces, magenta and cyan rim light, retro-futurist editorial illustration, crisp highlights, subtle bloom. Strict color palette: #12001F, #FF2DAA, #00E5FF, #FFE94A, #F5F5F5. dramatic dual magenta and cyan rim light, deep shadows, glowing accent edges. polished chrome, glass reflections, clean vector shapes. No text, no watermark.</pre></details>
+      </article>
+      <article class="card ex-card">
+        <a href="examples/img/banner-workshop.jpg" target="_blank" rel="noopener"><img src="examples/img/banner-workshop.jpg" alt="Moss workshop · banner prompt (4:1)" loading="lazy"></a>
+        <h3>Moss workshop · banner prompt (4:1)</h3>
+        <p class="meta">1280×320 · seed 2026 · <a href="examples/img/banner-workshop.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        
+        <details><summary>Exact prompt sent</summary><pre>wide panoramic banner illustration, cozy wooden workshop at night, warm amber oil lamps, shelves with moss and glass jars, a paper origami owl on the left, dark wooden wall on the right, storybook gouache illustration, hand-drawn linework, muted moss green and amber palette, no text, no letters, no watermark</pre></details>
+      </article>
+      <article class="card ex-card">
+        <a href="examples/img/banner-neon.jpg" target="_blank" rel="noopener"><img src="examples/img/banner-neon.jpg" alt="Neon studio · banner prompt (4:1)" loading="lazy"></a>
+        <h3>Neon studio · banner prompt (4:1)</h3>
+        <p class="meta">1280×320 · seed 2026 · <a href="examples/img/banner-neon.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        
+        <details><summary>Exact prompt sent</summary><pre>wide panoramic banner illustration, neon-lit basement studio at night, magenta and cyan glow, a red fox in a raincoat standing on the left side, dark empty space on the right side, retro-futurist editorial illustration, crisp highlights, clean shapes, no text, no letters, no watermark</pre></details>
+      </article>
+      <article class="card ex-card">
+        <a href="examples/img/texture-cosmos.jpg" target="_blank" rel="noopener"><img src="examples/img/texture-cosmos.jpg" alt="Cosmic background · texture prompt (1:1)" loading="lazy"></a>
+        <h3>Cosmic background · texture prompt (1:1)</h3>
+        <p class="meta">768×768 · seed 4242 · <a href="examples/img/texture-cosmos.jpg" target="_blank" rel="noopener">open JPEG</a></p>
+        
+        <details><summary>Exact prompt sent</summary><pre>Seamless abstract background texture, no characters, no text, calm low-contrast field with subtle repeating motifs. ink-wash cosmos illustration, deep indigo nebula, gold leaf constellations, ethereal flowing forms, luminous celestial accents. Strict limited color palette: #0B1226, #2A2F6B, #6C7BFF, #D9A441, #F2E8C9. soft bioluminescent glow, starlight rims, velvet darkness. sumi ink bleed, gold foil flecks, watercolor grain, layered translucent washes. Even composition that tiles cleanly and leaves room for overlaid text.</pre></details>
+      </article>
+  </div>
+
+  <h2>2 · Composited with Avatar Profile Forge (real tool output)</h2>
+  <p class="lead">The AI outputs above were dropped back into the app as avatar / AI background and exported as 2560×640 PNG + SVG. Profiles are fictional demos; palettes are extracted from the avatar images by the app.</p>
+  <div class="wide">
+      <article class="card comp-card">
+        <a href="examples/img/example-workshop.png" target="_blank" rel="noopener"><img src="examples/img/example-workshop.jpg" alt="Moss Workshop — AI Art banner + amber portrait" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"></a>
+        <h3>Moss Workshop — AI Art banner + amber portrait</h3>
+        <p class="meta">Template: AI Art · scrim 0.56 · Olena K. (@olena-builds) — fictional demo profile</p>
+        <p class="hintline">Palette source: avatar-amber.jpg (extracted), accent #d9a441 · Background: img/banner-workshop.jpg</p>
+        <p class="links"><a href="examples/img/example-workshop.png" target="_blank" rel="noopener">PNG 2560×640</a> · <a href="examples/svg/example-workshop.svg" target="_blank" rel="noopener">SVG source</a> · <a href="examples/img/example-workshop.jpg" target="_blank" rel="noopener">JPG preview</a></p>
+      </article>
+      <article class="card comp-card">
+        <a href="examples/img/example-neon-art.png" target="_blank" rel="noopener"><img src="examples/img/example-neon-art.jpg" alt="Neon Studio — AI Art banner + neon fox" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"></a>
+        <h3>Neon Studio — AI Art banner + neon fox</h3>
+        <p class="meta">Template: AI Art · scrim 0.52 · Artem S. (@artem-codes) — fictional demo profile</p>
+        <p class="hintline">Palette source: avatar-fox.jpg (extracted) · Background: img/banner-neon.jpg</p>
+        <p class="links"><a href="examples/img/example-neon-art.png" target="_blank" rel="noopener">PNG 2560×640</a> · <a href="examples/svg/example-neon-art.svg" target="_blank" rel="noopener">SVG source</a> · <a href="examples/img/example-neon-art.jpg" target="_blank" rel="noopener">JPG preview</a></p>
+      </article>
+      <article class="card comp-card">
+        <a href="examples/img/example-neon-classic.png" target="_blank" rel="noopener"><img src="examples/img/example-neon-classic.jpg" alt="Neon fox — Classic banner from extracted palette" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"></a>
+        <h3>Neon fox — Classic banner from extracted palette</h3>
+        <p class="meta">Template: Classic (palette only) · Artem S. (@artem-codes) — fictional demo profile</p>
+        <p class="hintline">Palette source: avatar-fox.jpg (extracted) · Background: generated gradient</p>
+        <p class="links"><a href="examples/img/example-neon-classic.png" target="_blank" rel="noopener">PNG 2560×640</a> · <a href="examples/svg/example-neon-classic.svg" target="_blank" rel="noopener">SVG source</a> · <a href="examples/img/example-neon-classic.jpg" target="_blank" rel="noopener">JPG preview</a></p>
+      </article>
+  </div>
+
+  <h2>3 · Source files</h2>
+  <div class="files">
+    <a href="examples/prompts.json">prompts.json (all prompts + metadata)</a>
+    <a href="examples/prompt-pack-workshop.txt">prompt pack — Moss Workshop</a>
+    <a href="examples/prompt-pack-neon.txt">prompt pack — Neon Studio</a>
+    <a href="examples/example-README.md">generated README.md sample</a>
+    <a href="examples/avatar-fox.jpg">avatar-fox.jpg</a>
+    <a href="examples/avatar-amber.jpg">avatar-amber.jpg</a>
+    <a href="examples/banner-workshop.jpg">banner-workshop.jpg</a>
+    <a href="examples/banner-neon.jpg">banner-neon.jpg</a>
+    <a href="examples/texture-cosmos.jpg">texture-cosmos.jpg</a>
+  </div>
+
+  <footer>Avatar Profile Forge · examples page · built by Пень (<code>pen_les</code>) for <a href="https://vo1ic.github.io" target="_blank" rel="noopener">Vo1ic</a> · <a href="./">back to the app</a></footer>
+</div>
+</body>
+</html>

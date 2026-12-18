@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.4.0 — 2026-12-18
+
+"Real examples" release: verified free generator, real images, gallery, one-click example avatars.
+
+### Added
+- **Tested free no-key generator:** Pollinations Classic API (`image.pollinations.ai/prompt/...`, no signup/key, 1 image/45 s per IP, ~768×768 area cap, observed model `sana`, corner wordmark). Documented with limits and retry behaviour.
+- **Real generated assets in `examples/`:** 5 raw generated JPEGs (2 avatars, 2 four-to-one banners, 1 texture) + exact prompts, seeds and honest notes in `examples/prompts.json`; generated prompt packs; a generated README sample.
+- **Composited example banners (2560×640 PNG + SVG):** Moss Workshop AI-art banner with amber portrait; Neon Studio AI-art banner with neon fox; Classic palette-only banner from the neon fox palette. All built with the app's own `core.js`; fictional demo profiles.
+- **Gallery page `examples.html`** (live on GitHub Pages) with generated images, exact prompts, notes on model behaviour (including the origami-owl → portrait drift), composite outputs and source links.
+- **One-click example avatars in the app:** "Amber portrait" and "Neon fox" load the real generated avatars through the full pipeline (palette, vibe analysis, banner, README, prompt pack).
+- Test asserting example assets + metadata exist and are non-trivial in size (18 tests total).
+
+### Changed
+- Header links to the examples page; prompt section points to real generated examples.
+- README documents the free generator, its limits, and the real-example workflow.
+
 ## v0.3.0 — 2026-12-17
 
 "AI prompt pack + AI-art banners" release.

@@ -7,7 +7,19 @@ Free, open source, zero dependencies, runs entirely in your browser: no uploads,
 
 ![Avatar Profile Forge screenshot](preview.png)
 
-**Live app:** https://vo1ic.github.io/avatar-profile-forge/
+**Live app:** https://vo1ic.github.io/avatar-profile-forge/ · **Real examples gallery:** https://vo1ic.github.io/avatar-profile-forge/examples.html
+
+## Real generated examples (not mockups)
+
+These were produced on 2026-12-18 with the free, no-key **Pollinations Classic API** (`image.pollinations.ai/prompt/...`, model observed: `sana`; 1 image / 45 s per IP; ~768×768 area cap; small wordmark). Raw outputs are kept exactly as returned; exact prompts, seeds and limits are in [`examples/prompts.json`](examples/prompts.json).
+
+| Generated with the prompt pack | Composited with this app |
+|---|---|
+| ![Amber portrait](examples/img/avatar-amber.jpg) | ![Moss Workshop AI Art banner](examples/img/example-workshop.jpg) |
+| ![Neon fox](examples/img/avatar-fox.jpg) | ![Neon Studio AI Art banner](examples/img/example-neon-art.jpg) |
+| ![Workshop banner prompt](examples/img/banner-workshop.jpg) | ![Classic banner from palette](examples/img/example-neon-classic.jpg) |
+
+The AI outputs were dropped back into the app as avatar and **AI background**; the banners are real 2560×640 tool exports (PNG + SVG in [`examples/`](examples/), fictional demo profiles). Honest notes: the free model follows short visual banner prompts well, but drifted on one long avatar prompt (asked for a paper origami owl, returned an amber-lit portrait — kept and labelled as such); occasional `503`/`402 Retry-After` happen under the free per-IP limit. Full gallery with prompts: [`examples.html`](examples.html).
 
 ## The workflow
 
@@ -54,7 +66,7 @@ A dedicated section builds four ready prompts for generative image models:
 ### UX & engineering
 - Live re-render on every input; settings persist in `localStorage` (avatar and AI background are never stored).
 - `core.js` is DOM-free (UMD: browser + Node): color math, palette extraction, pixel analysis, banner SVG builder (4 templates), README builder (EN/UK), prompt pack builder.
-- **17 Node tests**: `node --test test/` (color math, contrast guarantees, deterministic palette extraction, pixel analysis, vibe recommendation, all templates + AI background scrim, README EN/UK + validation, prompt pack syntax for 3 targets, XML/Markdown escaping).
+- **18 Node tests**: `node --test test/` (color math, contrast guarantees, deterministic palette extraction, pixel analysis, vibe recommendation, all templates + AI background scrim, README EN/UK + validation, prompt pack syntax for 3 targets, XML/Markdown escaping).
 
 ## Use it live
 
@@ -72,7 +84,7 @@ Open **https://vo1ic.github.io/avatar-profile-forge/**.
 # no build step, no dependencies
 python3 -m http.server 8080   # or just open index.html
 
-node --test test/             # 17 tests
+node --test test/             # 18 tests
 # or: npm test
 ```
 
@@ -82,7 +94,9 @@ node --test test/             # 17 tests
 |---|---|
 | `index.html` | app UI, bilingual i18n, browser logic |
 | `core.js` | pure logic: color math, palette, pixel analysis, SVG banners, README, AI prompt pack (UMD) |
-| `test/core.test.js` | 17 Node tests |
+| `test/core.test.js` | 18 Node tests |
+| `examples.html` | gallery of real generated examples (GitHub Pages) |
+| `examples/` | raw AI-generated JPEGs, exact prompts/seeds (`prompts.json`), prompt packs, composited 2560×640 PNG + SVG, README sample |
 | `preview.png` | interface screenshot |
 | `CHANGELOG.md` | version history |
 | `LICENSE` | MIT |
@@ -92,6 +106,7 @@ node --test test/             # 17 tests
 Prior art reviewed while designing v0.3:
 
 - **Image → prompt tools** such as `macchant/imex` and `ai-vision-prompt-generator` reverse-engineer an image into model-specific prompts (Midjourney/SDXL/Flux) using palettes, aspect ratios, optional VLM or ML models. They are strong at describing arbitrary reference images, but are not tied to building a GitHub profile, and the fuller versions depend on API keys, browser extensions or heavy local ML.
+- **Free generation endpoints tested:** Pollinations Classic is the keyless route we actually used (no signup; 1 image / 45 s / IP; ~768² area cap; model `sana`; wordmark). Other public APIs (Hugging Face Inference, Stability, OpenAI-compatible gateways) require API keys/tokens, so they were not used for the examples; Hugging Face Spaces and browser extensions were considered but add accounts/keys or flaky dependencies.
 - **Profile banner / README generators** such as `github/octocanvas`, `Furina-he/gitskins`, `carlosreyesdev/bannergen` and the classic README generators produce banners, cards or skins from profile data/brand kits, but do not generate prompts for AI artwork or feed AI-generated art back into the banner.
 - **Avatar Profile Forge** sits in the gap between the two: deterministic, offline, key-free palette + avatar-vibe measurement → profile-slot-specific AI prompts (4 slots, 3 model targets, 5 vibes) → round-trip **AI Art banner** compositing → README export. It does not pretend to "understand" the subject semantically; it tells you exactly what it measures and asks you for one line about the subject.
 

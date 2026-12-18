@@ -121,6 +121,7 @@
         <button type="button" data-lang="en" class="active">EN</button>
         <button type="button" data-lang="uk">UA</button>
       </div>
+      <a class="cta" href="examples.html" data-i18n="examplesLink">Real examples</a>
       <a class="cta" href="https://vo1ic.github.io" target="_blank" rel="noopener" data-i18n="cta">Need a full profile design? → vo1ic.github.io</a>
     </div>
   </div>
@@ -141,6 +142,11 @@
         <small data-i18n="dropSub">PNG, JPG, WebP, SVG · up to 2 MB · processed locally</small>
         <input id="avatarFile" type="file" accept="image/*">
       </label>
+      <div class="actions" style="justify-content:center;margin-top:8px">
+        <span class="hint" style="margin:0" data-i18n="tryExample">Or try a real example avatar:</span>
+        <button class="btn small" type="button" data-example="examples/img/avatar-amber.jpg" data-i18n="exAmber">Amber portrait</button>
+        <button class="btn small" type="button" data-example="examples/img/avatar-fox.jpg" data-i18n="exFox">Neon fox</button>
+      </div>
 
       <label for="name" data-i18n="lbName">Name</label>
       <input id="name" type="text" data-i18n-ph="phName" placeholder="Jane Doe">
@@ -285,6 +291,7 @@
     </div>
     <div class="vibe-chips" id="vibeChips"></div>
     <p class="hint" data-i18n="promptNote">Prompts are in English — image models handle it best. The detected vibe values come from your avatar pixels (brightness, saturation, temperature, contrast, edge detail), measured locally. This page has no vision model, so the subject comes from your words and the palette from your avatar.</p>
+    <p class="hint"><a href="examples.html" data-i18n="examplesCta">See real examples generated with a free no-key image API →</a></p>
     <div class="prompt-grid" id="promptGrid"></div>
     <div class="actions">
       <button class="btn small" id="copyAllPrompts" type="button" data-i18n="copyAllPrompts">Copy all prompts</button>
@@ -304,6 +311,9 @@
   var I18N = {
     en: {
       cta: "Need a full profile design? → vo1ic.github.io",
+      examplesLink: "Real examples", examplesCta: "See real examples generated with a free no-key image API →",
+      tryExample: "Or try a real example avatar:", exAmber: "Amber portrait", exFox: "Neon fox", errExample: "Could not load the example avatar (open the app over http/https).",
+
       heroTitle: "Your avatar is a <span>palette, banner and README</span>.",
       heroLead: "Drop an image — get matching colors, a 1280×320 GitHub banner (SVG/PNG), a ready <code>README.md</code> and an AI image prompt pack for Midjourney / Flux / SDXL. Paste the generated art back as your banner background. Everything runs in your browser; your files are never uploaded.",
       sec1: "1 · Avatar & details",
@@ -362,6 +372,9 @@
     },
     uk: {
       cta: "Потрібен повний дизайн профілю? → vo1ic.github.io",
+      examplesLink: "Реальні приклади", examplesCta: "Подивитися реальні приклади, згенеровані безкоштовним API без ключа →",
+      tryExample: "Або спробуй реальний приклад аватара:", exAmber: "Бурштиновий портрет", exFox: "Неонова лисиця", errExample: "Не вдалося завантажити приклад аватара (відкрий застосунок через http/https).",
+
       heroTitle: "Твій аватар — це <span>палітра, банер і README</span>.",
       heroLead: "Завантаж картинку — інструмент витягне кольори, зробить SVG/PNG-банер 1280×320 для GitHub, готовий <code>README.md</code> і AI-пакет промптів для Midjourney / Flux / SDXL. Згенерований арт встав обратно як фон банера. Усе працює у браузері; файли нікуди не надсилаються.",
       sec1: "1 · Аватар і дані",
@@ -747,6 +760,18 @@
     drop.addEventListener("drop", function (e) {
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       loadFile(f);
+    });
+    document.querySelectorAll("[data-example]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var url = btn.getAttribute("data-example");
+        fetch(url)
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+          .then(function (b) {
+            var name = url.split("/").pop() || "example.jpg";
+            loadFile(new File([b], name, { type: b.type || "image/jpeg" }));
+          })
+          .catch(function () { alert(T("errExample")); });
+      });
     });
 
     FIELDS.forEach(function (id) {
