@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.11.0 — 2026-12-18
+
+**Calm studio redesign — major visual and usability reset.**
+
+Feedback: the previous version still looked over-decorated ("showy") and hard to use. Rather than another coat of paint, rebuilt the interface around a quiet, editorial tool aesthetic and a much shorter path to the result.
+
+### Design
+- New **Paper (light)** and **Studio (dark)** palettes built on warm neutrals + one moss-green accent; removed neon gradients, glows, decorative bars on every heading, pill overload and tiny uppercase labels. System-preferred theme on first visit (persisted `apf_theme`), early inline theme script prevents flash.
+- **Tool-first layout**: removed the marketing hero. Compact app header (brand, Examples, GitHub, language, theme) + calm title/subtitle + two thumbnail **Try a demo** cards; the product is above the fold.
+- Restyled everything: number-badge accordions (`1 Avatar & profile`, `2 Look & artwork`), flat panels with hairline borders, quiet solid primary buttons, link-style secondary actions, monochrome contrast dots, clean tabs, plain text tags.
+- Gallery `examples.html` restyled to the same Paper/Studio system (shared `apf_theme`, early theme script, matching brand mark and header).
+
+### Usability
+- **Progressive disclosure**: two collapsible step cards (both open by default, native `<details>`); **AI background** is now a collapsed sub-section that auto-opens when a background/demo is loaded; rare profile fields stay under "More profile details".
+- **Prompt walls removed**: each of the 4 AI prompts is now a "Show prompt" disclosure with the Copy button always visible.
+- Banner preview sits first in the right stage, followed by export buttons (Kit primary → PNG → SVG → share link) and the output tabs; README/AI prompts/Kit panels unchanged functionally.
+- Mobile order remains Step 1 → Preview → Step 2, 0px overflow; header simplified; system theme respected.
+
+### Verified
+- 24/24 tests; headless Chromium E2E: default system light/dark, theme toggle + reload persistence, Moss Workshop demo (fields, AI background, `bgDetails` auto-open), tabs and prompt disclosure, kit ZIP 2.17 MB, mobile order & overflow 0, 0 JS errors.
+- Fresh dark/light screenshots (`preview.png`, `preview-light.png`).
+
 ## v0.10.0 — 2026-12-18
 
 **Milestone: design & usability overhaul complete.**

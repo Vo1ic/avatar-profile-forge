@@ -19,15 +19,16 @@ Free, open source, zero dependencies, runs entirely in your browser: no uploads,
 3. **Preview & export**: live 1280×320 banner (SVG + PNG at 1×/2×/3×), ready `README.md` (EN/UA), tabbed **AI prompts** studio, and **Kit & export** — one ZIP with everything needed to publish.
 4. **Optional AI-art round trip**: copy a prompt into Midjourney / Flux / SDXL / DALL·E, upload the generated artwork back as **AI background** (or use the built-in full demos), export again.
 
-## What's new in 0.10.0 (UX & design milestone)
+## What's new in 0.11.0 — Calm studio redesign
 
-- **Complete design refresh**: studio/paper themes (persisted, shared with the examples gallery), brand mark, sticky header with section nav, compact hero with trust eyebrow, feature pills and full-demo buttons, SVG template thumbnails, card hierarchy, focus-visible and reduced-motion support.
-- **Usability restructure**: two compact input cards (1 Avatar & details, 2 Banner style), collapsible "More profile details", tabbed output workspace (`README.md` · `AI prompts` · `Kit & export`) with full ARIA tabs and keyboard navigation (←/→/Home/End), active tab remembered. Mobile order: Avatar → Preview & export → Style.
-- **Full demos**: one click loads a real example avatar + AI background through the whole pipeline, fills demo fields, palette, template, scrim and prompt subject.
-- **Shareable links**: `#cfg=` base64url JSON of fields, colors, template, vibe, platform, subject, scrim, focus and README settings; bundled example avatar/background are restored on open (user uploads are never embedded).
-- **One-click profile kit (.zip)**: `README.md`, real `banner.png` (resolution selectable), `banner.svg`, `prompts.md`, `prompts.json`, `SETUP.md`, `CHECKSUMS.txt` (SHA-256) — built in-browser with a tiny built-in ZIP writer.
-- **Toasts instead of alerts**, live WCAG contrast badges, auto-fix contrast, background focus slider, example-idea chips, skip-to-content link, 1×/2×/3× PNG export, redesigned theme-aware examples gallery.
-- **24 Node tests** + repeated headless-Chromium E2E runs (tabs, themes, demos, share-link restore, kit ZIP validity + checksums, mobile overflow = 0, 0 JS errors).
+- **Quiet editorial aesthetic**: warm-paper light theme + ink dark theme using one moss-green accent; no neon gradients, glows or pill overload. System-preferred theme on first visit, persisted toggle, early script prevents flash.
+- **Tool-first layout**: no marketing hero. Compact header, one-line subtitle, two thumbnail **Try a demo** cards, then the studio above the fold.
+- **Progressive disclosure**: numbered collapsible cards (`1 Avatar & profile`, `2 Look & artwork`); AI background is a collapsed section that opens automatically when needed; rare fields sit under "More profile details".
+- **Less reading, faster flow**: banner preview sits first in the result stage with primary actions right under it (Kit → PNG → SVG → share). AI prompts are compact cards with "Show prompt" disclosures and copy always visible; README / AI prompts / Kit tabs kept.
+- **Cleaner controls**: contrast shown as quiet status dots, secondary actions as inline links, solid calm buttons, plain tags, larger touch targets, accessible focus rings.
+- **Consistent gallery**: `examples.html` rebuilt with the same tokens, header, brand mark and shared theme.
+
+Everything from 0.6–0.10 remains: 4 banner styles, live theme, tabs with keyboard/ARIA support, one-click full demos, share links, PNG 1×/2×/3×, kit ZIP with checksums, 24 Node tests, mobile order Avatar → Preview → Style, zero network requests from the app.
 
 ## Real generated examples (not mockups)
 
