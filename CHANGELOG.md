@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.6.0 — 2026-12-18
+
+Design refresh (first pass of the 0.10.0 loop): new visual system, themes, toasts, contrast badges.
+
+### Added
+- **Dual themes**: Studio (dark, default) and Paper (light), toggled from the header and persisted in `localStorage` (`apf_theme`); icons for sun/moon, `color-scheme` aware.
+- **New header**: brand mark, section nav (Avatar / Style / Output / AI prompts / Examples), theme toggle, language switch, examples and "Hire Vo1ic" CTA; compact hero with trust eyebrow and feature pills.
+- **Template preview thumbnails**: each banner style (Classic / Split / Minimal / AI Art) now shows a mini SVG preview instead of bare text; proper `aria-pressed` state.
+- **Contrast badges** under the palette: live `Text/bg`, `Primary/bg`, `Accent/bg` ratios with pass/low markers (thresholds 7:1 / 4.5:1 / 4.5:1).
+- **Toast notifications** (`role=status`, aria-live) replace all blocking `alert()` calls for errors and copy confirmations.
+- Full CSS token system for both themes, `:focus-visible` outlines, reduced-motion handling, reworked typography/inputs/buttons/cards and responsive tweaks.
+
+### Changed
+- Left/right cards and template buttons restyled; palette items are larger with clear color inputs; README/prompt blocks use theme-aware code surfaces.
+- Dark screenshot refreshed (`preview.png`).
+
 ## v0.5.1 — 2026-12-18
 
 - Added an honest **stress test** to the examples gallery: the exact full prompt-pack text was sent verbatim to the free Pollinations `sana` model — 1 worked (`pack-avatar-neon.jpg`), 2 drifted (`pack-banner-workshop.jpg` → cosmic figure, `pack-banner-neon.jpg` → abstract blur). Raw outputs kept, including failures; noted that shorter curated prompts work better on the small free model.
